@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vital — Sistema Operacional de Saúde com IA</title>
+  <meta name="description" content="Treino, alimentação, exames e suplementos num único protocolo. O Maestro integra tudo e age por você. Beta fechado — entre na lista." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --plasma:    #ff3b57;
+      --plasma-2:  #ff6b35;
+      --violet:    #a78bfa;
+      --violet-2:  #7c3aed;
+      --leaf:      #4ade80;
+      --gold:      #fbbf24;
+      --bg:        #060c0e;
+      --bg2:       #0c1518;
+      --surface:   #111a1e;
+      --hairline:  rgba(255,255,255,0.07);
+      --hairline2: rgba(255,255,255,0.13);
+      --ink:       #f0f4f5;
+      --ink-soft:  rgba(240,244,245,0.56);
+      --ink-muted: rgba(240,244,245,0.3);
+      --grad-plasma: linear-gradient(135deg, #ff3b57, #ff6b35);
+      --grad-violet: linear-gradient(135deg, #a78bfa, #7c3aed);
+      --grad-full:   linear-gradient(135deg, #ff3b57 0%, #ff6b35 33%, #a78bfa 66%, #4ade80 100%);
+      --r: 20px; --r-xl: 28px;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--ink); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+
+    /* ── UTILS ── */
+    .g-plasma { background: var(--grad-plasma); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .g-violet { background: var(--grad-violet); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .g-full   { background: var(--grad-full);   -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.on { opacity: 1; transform: none; }
+    .au { opacity: 0; animation: au .7s ease forwards; }
+    .au.d0{animation-delay:.06s} .au.d1{animation-delay:.14s} .au.d2{animation-delay:.24s} .au.d3{animation-delay:.35s} .au.d4{animation-delay:.47s} .au.d5{animation-delay:.60s}
+    @keyframes au { from{opacity:0;transform:translateY(22px)} to{opacity:1;transform:none} }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      padding: 15px 32px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid transparent;
+      transition: background .3s, border-color .3s, backdrop-filter .3s;
+    }
+    nav.on { background: rgba(6,12,14,.9); border-color: var(--hairline); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+    .nav-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -.03em; color: var(--ink); text-decoration: none; display: flex; align-items: center; gap: 9px; }
+    .logo-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--grad-plasma); animation: pulse 2.5s ease-in-out infinite; }
+    .nav-links { display: flex; align-items: center; gap: 26px; }
+    .nav-links a { color: var(--ink-soft); text-decoration: none; font-size: 14px; transition: color .2s; }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-cta { font-family: 'DM Sans', sans-serif; font-size: 13.5px; font-weight: 500; padding: 10px 22px; border-radius: 100px; border: none; background: var(--grad-plasma); color: #fff; cursor: pointer; transition: opacity .2s, transform .15s; }
+    .nav-cta:hover { opacity: .88; transform: translateY(-1px); }
+
+    /* ── HERO ── */
+    .hero { min-height: 100vh; padding: 130px 24px 80px; display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; overflow: hidden; }
+    .hero-glow { position: absolute; top: -180px; left: 50%; transform: translateX(-50%); width: 1000px; height: 680px; pointer-events: none; background: radial-gradient(ellipse at 50% 0%, rgba(255,59,87,.17) 0%, rgba(167,139,250,.09) 42%, transparent 70%); }
+
+    .pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 16px; border-radius: 100px; margin-bottom: 28px; background: rgba(255,59,87,.08); border: 1px solid rgba(255,59,87,.22); font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .06em; color: var(--plasma); }
+    .pill-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--plasma); animation: pulse 1.6s ease-in-out infinite; }
+
+    .eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--plasma); display: flex; align-items: center; gap: 10px; margin-bottom: 26px; }
+    .eyebrow::before, .eyebrow::after { content: ''; width: 24px; height: 1px; background: var(--plasma); opacity: .45; }
+
+    h1 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(40px, 7vw, 78px); line-height: 1.04; letter-spacing: -.035em; max-width: 900px; margin-bottom: 24px; }
+    .hero-sub { font-size: clamp(16px, 1.9vw, 19px); font-weight: 300; color: var(--ink-soft); max-width: 530px; line-height: 1.65; letter-spacing: -.01em; margin-bottom: 44px; }
+
+    .cta-stack { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; max-width: 460px; }
+    .btn-main { width: 100%; padding: 17px 32px; border-radius: 16px; border: none; background: var(--grad-plasma); color: #fff; font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; letter-spacing: -.02em; cursor: pointer; box-shadow: 0 8px 32px rgba(255,59,87,.28), 0 2px 8px rgba(255,59,87,.14); transition: opacity .2s, transform .15s, box-shadow .2s; position: relative; overflow: hidden; }
+    .btn-main::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,.14), transparent); pointer-events: none; }
+    .btn-main:hover { opacity: .92; transform: translateY(-2px); box-shadow: 0 14px 42px rgba(255,59,87,.36); }
+    .btn-ghost { width: 100%; padding: 14px 28px; border-radius: 14px; border: 1px solid var(--hairline2); background: transparent; color: var(--ink-soft); font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 400; cursor: pointer; letter-spacing: -.01em; transition: border-color .2s, color .2s, transform .15s; }
+    .btn-ghost:hover { border-color: rgba(255,255,255,.25); color: var(--ink); transform: translateY(-1px); }
+    .hero-fine { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-muted); letter-spacing: .04em; }
+
+    /* ── MARQUEE ── */
+    .marquee-wrap { border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); padding: 18px 0; overflow: hidden; }
+    .marquee-track { display: flex; gap: 0; animation: marquee 30s linear infinite; width: max-content; }
+    .marquee-item { display: flex; align-items: center; gap: 10px; padding: 0 32px; white-space: nowrap; font-size: 13px; color: var(--ink-soft); font-weight: 300; }
+    .marquee-item strong { color: var(--ink); font-weight: 500; }
+    .marquee-sep { width: 4px; height: 4px; border-radius: 50%; background: var(--hairline2); flex-shrink: 0; }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* ── SECTIONS ── */
+    .section { max-width: 1100px; margin: 0 auto; padding: 96px 24px; }
+    .s-eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--plasma); margin-bottom: 18px; display: flex; align-items: center; gap: 10px; }
+    .s-eyebrow::before { content: ''; width: 18px; height: 1px; background: var(--plasma); opacity: .45; }
+    h2 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: clamp(28px, 4vw, 54px); letter-spacing: -.03em; line-height: 1.08; margin-bottom: 14px; }
+    .s-sub { font-size: 17px; font-weight: 300; color: var(--ink-soft); line-height: 1.65; max-width: 560px; }
+
+    /* ── PHONE MOCKUP ── */
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; }
+    @media (max-width: 768px) { .split { grid-template-columns: 1fr; gap: 40px; } }
+
+    .phone { width: 270px; max-width: 100%; aspect-ratio: 390/844; border-radius: 40px; border: 1.5px solid rgba(255,255,255,.1); background: var(--bg2); overflow: hidden; position: relative; box-shadow: 0 0 0 1px rgba(255,255,255,.04), 0 48px 96px rgba(0,0,0,.7), 0 0 100px rgba(255,59,87,.09); margin: 0 auto; animation: float 6s ease-in-out infinite; }
+    .phone-sb { position: absolute; top: 15px; left: 20px; right: 20px; display: flex; justify-content: space-between; align-items: center; }
+    .phone-time { font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: -.02em; }
+    .phone-dots { display: flex; gap: 4px; }
+    .phone-dots span { width: 4px; height: 4px; border-radius: 50%; background: var(--ink-soft); }
+    .phone-body { width: 100%; height: 100%; padding: 46px 15px 14px; display: flex; flex-direction: column; gap: 9px; background: var(--bg2); }
+    .ph-eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 8px; letter-spacing: .12em; color: var(--ink-muted); text-transform: uppercase; margin-bottom: 2px; }
+    .ph-name { font-family: 'Syne', sans-serif; font-size: 19px; font-weight: 700; letter-spacing: -.03em; line-height: 1.2; }
+    .ph-brief { border-radius: 11px; padding: 10px 11px; background: rgba(255,59,87,.06); border: 1px solid rgba(255,59,87,.16); }
+    .ph-brief-tag { font-family: 'JetBrains Mono', monospace; font-size: 8px; letter-spacing: .1em; color: var(--plasma); text-transform: uppercase; margin-bottom: 5px; display: flex; align-items: center; gap: 5px; }
+    .brief-blink { width: 5px; height: 5px; border-radius: 50%; background: var(--plasma); animation: pulse 1.8s ease-in-out infinite; }
+    .ph-brief-body { font-size: 11px; line-height: 1.55; color: var(--ink-soft); }
+    .ph-brief-body strong { color: var(--ink); font-weight: 500; }
+    .ph-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; }
+    .ph-stat { background: var(--surface); border-radius: 9px; padding: 8px 6px; text-align: center; }
+    .ph-stat-l { font-family: 'JetBrains Mono', monospace; font-size: 7px; color: var(--ink-muted); letter-spacing: .05em; margin-bottom: 3px; text-transform: uppercase; }
+    .ph-stat-v { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; letter-spacing: -.03em; }
+    .v-warn { color: var(--plasma); } .v-good { color: var(--leaf); } .v-neu { color: var(--violet); }
+    .ph-stat-d { font-family: 'JetBrains Mono', monospace; font-size: 7px; color: var(--ink-muted); margin-top: 2px; }
+    .ph-tl { display: flex; flex-direction: column; }
+    .tl-row { display: flex; gap: 8px; align-items: flex-start; padding: 7px 0; border-bottom: 1px solid var(--hairline); }
+    .tl-row:last-child { border-bottom: none; }
+    .tl-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--hairline); flex-shrink: 0; margin-top: 3px; }
+    .tl-dot.done { background: var(--leaf); }
+    .tl-dot.now { background: var(--plasma); animation: pulse 1.5s ease-in-out infinite; }
+    .tl-hr { font-family: 'JetBrains Mono', monospace; font-size: 7.5px; color: var(--ink-muted); width: 27px; flex-shrink: 0; padding-top: 2px; }
+    .tl-name { font-size: 10px; font-weight: 500; color: var(--ink); }
+    .tl-meta { font-family: 'JetBrains Mono', monospace; font-size: 8px; color: var(--ink-muted); margin-top: 1px; }
+    .ph-glow { position: absolute; bottom: -36px; left: 50%; transform: translateX(-50%); width: 160px; height: 160px; border-radius: 50%; background: radial-gradient(circle, rgba(255,59,87,.18), transparent 70%); pointer-events: none; }
+
+    /* ── SIGNALS ── */
+    .signals { display: flex; flex-direction: column; gap: 10px; }
+    .signal { display: flex; align-items: flex-start; gap: 11px; padding: 12px 14px; border-radius: 13px; background: var(--surface); border: 1px solid var(--hairline); transition: border-color .25s; }
+    .signal:hover { border-color: var(--hairline2); }
+    .sig-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 3px; }
+    .sd-r { background: var(--plasma); } .sd-v { background: var(--violet); } .sd-g { background: var(--leaf); } .sd-y { background: var(--gold); }
+    .sig-body { flex: 1; }
+    .sig-label { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 4px; }
+    .sig-text { font-size: 13.5px; font-weight: 400; color: var(--ink); line-height: 1.5; }
+    .sig-text em { font-style: normal; color: var(--ink-soft); font-size: 12.5px; }
+    .sig-action { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--plasma); white-space: nowrap; padding-top: 3px; }
+
+    /* ── PROBLEM CARDS ── */
+    .prob-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 48px; }
+    .prob-card { padding: 28px 26px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--hairline); position: relative; overflow: hidden; transition: border-color .25s, transform .2s; }
+    .prob-card:hover { border-color: rgba(255,59,87,.22); transform: translateY(-3px); }
+    .prob-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--grad-plasma); opacity: 0; transition: opacity .25s; }
+    .prob-card:hover::before { opacity: 1; }
+    .prob-badge { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 14px; }
+    .prob-ic { font-size: 22px; margin-bottom: 14px; display: block; }
+    .prob-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 16px; letter-spacing: -.02em; margin-bottom: 10px; line-height: 1.3; }
+    .prob-text { font-size: 13.5px; font-weight: 300; color: var(--ink-soft); line-height: 1.65; }
+    .prob-quote { margin-top: 14px; padding: 11px 13px; border-radius: 9px; background: rgba(255,255,255,.03); border-left: 2px solid rgba(255,59,87,.35); font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-muted); line-height: 1.55; font-style: italic; }
+
+    /* ── HOW STEPS ── */
+    .steps { display: flex; align-items: flex-start; justify-content: center; gap: 0; margin-top: 56px; flex-wrap: wrap; }
+    .step { display: flex; flex-direction: column; align-items: center; gap: 16px; max-width: 240px; padding: 0 20px; }
+    .step-icon { width: 76px; height: 76px; border-radius: 24px; display: flex; align-items: center; justify-content: center; font-size: 30px; position: relative; }
+    .si-1 { background: rgba(255,59,87,.08); border: 1px solid rgba(255,59,87,.22); }
+    .si-2 { background: rgba(167,139,250,.08); border: 1px solid rgba(167,139,250,.22); }
+    .si-3 { background: rgba(74,222,128,.08); border: 1px solid rgba(74,222,128,.22); }
+    .step-n { position: absolute; top: -7px; right: -7px; width: 20px; height: 20px; border-radius: 50%; background: var(--bg); border: 1px solid var(--hairline); font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--ink-muted); display: flex; align-items: center; justify-content: center; }
+    .step-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 17px; letter-spacing: -.02em; }
+    .step-desc { font-size: 13.5px; font-weight: 300; color: var(--ink-soft); line-height: 1.6; text-align: center; }
+    .step-arrow { font-size: 20px; color: var(--ink-muted); padding: 0 4px; margin-bottom: 28px; flex-shrink: 0; }
+    @media (max-width: 680px) { .step-arrow { display: none; } .steps { gap: 32px; } }
+
+    /* ── FEATURES ── */
+    .feat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 48px; }
+    .feat-card { padding: 26px 24px; border-radius: var(--r); border: 1px solid var(--hairline); background: var(--surface); transition: border-color .25s, transform .2s; }
+    .feat-card:hover { border-color: rgba(167,139,250,.28); transform: translateY(-3px); }
+    .feat-ic { font-size: 24px; margin-bottom: 14px; display: block; }
+    .feat-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 16px; letter-spacing: -.02em; margin-bottom: 8px; }
+    .feat-desc { font-size: 13.5px; font-weight: 300; color: var(--ink-soft); line-height: 1.65; }
+    .feat-tag { display: inline-block; margin-top: 12px; padding: 4px 10px; border-radius: 100px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .05em; }
+    .ft-r { background: rgba(255,59,87,.1); color: var(--plasma); }
+    .ft-v { background: rgba(167,139,250,.1); color: var(--violet); }
+    .ft-g { background: rgba(74,222,128,.1); color: var(--leaf); }
+    .ft-y { background: rgba(251,191,36,.1); color: var(--gold); }
+
+    /* ── BOOST ── */
+    .boost-card { background: var(--surface); border: 1px solid rgba(255,59,87,.2); border-radius: var(--r-xl); padding: 28px; position: relative; overflow: hidden; }
+    .boost-card::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 30% 0%, rgba(255,59,87,.08), transparent 60%); pointer-events: none; }
+    .boost-badge { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 100px; background: rgba(255,59,87,.1); border: 1px solid rgba(255,59,87,.2); font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .08em; color: var(--plasma); text-transform: uppercase; margin-bottom: 16px; }
+    .boost-blink { width: 6px; height: 6px; border-radius: 50%; background: var(--plasma); animation: pulse 1.8s ease-in-out infinite; }
+    .boost-card h3 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: -.025em; line-height: 1.25; margin-bottom: 10px; }
+    .boost-card p { font-size: 13.5px; font-weight: 300; color: var(--ink-soft); line-height: 1.65; margin-bottom: 18px; }
+    .boost-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+    .boost-list li { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--ink-soft); line-height: 1.5; }
+    .boost-list li::before { content: '→'; color: var(--plasma); font-size: 12px; flex-shrink: 0; margin-top: 1px; }
+    .boost-foot { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--hairline); padding-top: 16px; }
+    .boost-price { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 26px; letter-spacing: -.04em; }
+    .boost-sub { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--ink-muted); margin-top: 3px; }
+    .boost-btn { padding: 11px 20px; border-radius: 11px; border: none; background: var(--grad-plasma); color: #fff; font-family: 'DM Sans', sans-serif; font-size: 13.5px; font-weight: 500; cursor: pointer; transition: opacity .2s, transform .15s; }
+    .boost-btn:hover { opacity: .88; transform: translateY(-1px); }
+    .boost-vs { display: flex; gap: 12px; margin-top: 28px; }
+    .boost-vs-item { flex: 1; padding: 14px; border-radius: 14px; border: 1px solid var(--hairline); background: rgba(255,255,255,.02); }
+    .boost-vs-label { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 6px; }
+    .boost-vs-val { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: -.03em; }
+    .boost-vs-val.alt { color: var(--ink-muted); text-decoration: line-through; font-weight: 400; }
+    .boost-vs-note { font-size: 12px; color: var(--ink-muted); margin-top: 3px; }
+
+    /* ── PLANS ── */
+    .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-top: 52px; }
+    .plan { border-radius: var(--r-xl); padding: 30px 26px; position: relative; overflow: hidden; transition: transform .2s; }
+    .plan:hover { transform: translateY(-4px); }
+    .plan-base  { background: var(--surface); border: 1px solid var(--hairline); }
+    .plan-pro   { background: linear-gradient(145deg, rgba(255,59,87,.06), rgba(167,139,250,.05)); border: 1px solid rgba(255,59,87,.25); box-shadow: 0 0 0 1px rgba(255,59,87,.08), 0 24px 60px rgba(255,59,87,.07); }
+    .plan-elite { background: linear-gradient(145deg, rgba(167,139,250,.06), rgba(74,222,128,.03)); border: 1px solid rgba(167,139,250,.22); }
+    .plan-ribbon { position: absolute; top: 18px; right: -30px; transform: rotate(35deg); background: var(--grad-plasma); font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: #fff; padding: 4px 40px; }
+    .plan-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 18px; }
+    .plan-name { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 24px; letter-spacing: -.03em; margin-bottom: 6px; }
+    .plan-tag { font-size: 13.5px; font-weight: 300; color: var(--ink-soft); line-height: 1.5; margin-bottom: 22px; min-height: 48px; }
+    .plan-old { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-muted); text-decoration: line-through; margin-bottom: 3px; }
+    .plan-price { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 42px; letter-spacing: -.04em; display: flex; align-items: baseline; gap: 5px; }
+    .plan-curr { font-size: 20px; font-weight: 600; opacity: .65; }
+    .plan-mo { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 300; color: var(--ink-muted); }
+    .plan-div { height: 1px; background: var(--hairline); margin: 20px 0; }
+    .plan-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+    .plan-list li { display: flex; align-items: flex-start; gap: 9px; font-size: 13.5px; font-weight: 300; color: var(--ink-soft); line-height: 1.5; }
+    .chk { color: var(--leaf); flex-shrink: 0; font-size: 13px; margin-top: 1px; }
+    .chk-x { color: var(--ink-muted); flex-shrink: 0; font-size: 13px; margin-top: 1px; }
+    .plan-btn { width: 100%; padding: 14px; border-radius: 13px; border: none; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer; letter-spacing: -.01em; transition: opacity .2s, transform .15s; }
+    .pb-primary { background: var(--grad-plasma); color: #fff; box-shadow: 0 6px 24px rgba(255,59,87,.22); }
+    .pb-primary:hover { opacity: .9; transform: translateY(-1px); }
+    .pb-ghost { background: transparent; border: 1px solid var(--hairline2); color: var(--ink); }
+    .pb-ghost:hover { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.25); transform: translateY(-1px); }
+    .pb-violet { background: var(--grad-violet); color: #fff; box-shadow: 0 6px 24px rgba(124,58,237,.18); }
+    .pb-violet:hover { opacity: .9; transform: translateY(-1px); }
+    .plan-note { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--ink-muted); text-align: center; margin-top: 9px; }
+
+    /* ── COMPARE ── */
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 44px; max-width: 680px; margin-left: auto; margin-right: auto; }
+    @media (max-width: 560px) { .compare-grid { grid-template-columns: 1fr; } }
+    .compare-col { border-radius: var(--r-xl); padding: 26px 24px; }
+    .compare-col.bad { background: var(--surface); border: 1px solid var(--hairline); }
+    .compare-col.good { background: linear-gradient(145deg, rgba(255,59,87,.05), rgba(167,139,250,.04)); border: 1px solid rgba(255,59,87,.22); }
+    .compare-label { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 14px; }
+    .compare-label.hot { color: var(--plasma); }
+    .compare-row { display: flex; justify-content: space-between; font-size: 13.5px; color: var(--ink-soft); padding: 7px 0; border-bottom: 1px solid var(--hairline); }
+    .compare-row:last-of-type { border-bottom: none; }
+    .compare-row span:last-child { font-weight: 500; }
+    .cv-bad { color: var(--ink-muted) !important; }
+    .cv-good { color: var(--leaf) !important; }
+    .compare-total { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--hairline); padding-top: 14px; margin-top: 6px; }
+    .compare-total span:first-child { font-size: 14px; font-weight: 500; }
+    .ct-bad { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 20px; color: var(--plasma); }
+    .ct-good { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 20px; background: var(--grad-plasma); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .compare-note { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--ink-muted); margin-top: 6px; }
+
+    /* ── TESTIMONIALS ── */
+    .testi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-top: 48px; }
+    .testi-card { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-xl); padding: 26px 24px; transition: border-color .25s, transform .2s; }
+    .testi-card:hover { border-color: var(--hairline2); transform: translateY(-2px); }
+    .stars { display: flex; gap: 3px; margin-bottom: 16px; }
+    .star { color: var(--gold); font-size: 13px; }
+    .testi-text { font-size: 14.5px; font-weight: 300; color: var(--ink-soft); line-height: 1.7; margin-bottom: 20px; font-style: italic; }
+    .testi-text strong { color: var(--ink); font-weight: 500; font-style: normal; }
+    .testi-author { display: flex; align-items: center; gap: 11px; }
+    .testi-av { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 12px; color: #fff; flex-shrink: 0; }
+    .testi-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13.5px; letter-spacing: -.01em; margin-bottom: 1px; }
+    .testi-role { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--ink-muted); letter-spacing: .04em; }
+    .testi-result { margin-top: 14px; padding: 9px 11px; border-radius: 9px; background: rgba(74,222,128,.06); border: 1px solid rgba(74,222,128,.14); font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--leaf); letter-spacing: .04em; }
+
+    /* ── FAQ ── */
+    .faq-list { margin-top: 44px; }
+    .faq-item { border-bottom: 1px solid var(--hairline); }
+    .faq-q { width: 100%; text-align: left; background: none; border: none; color: var(--ink); font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 400; padding: 20px 0; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; letter-spacing: -.01em; transition: color .2s; }
+    .faq-q:hover { color: var(--plasma); }
+    .faq-arrow { font-size: 18px; color: var(--ink-muted); transition: transform .3s, color .2s; flex-shrink: 0; }
+    .faq-item.open .faq-arrow { transform: rotate(45deg); color: var(--plasma); }
+    .faq-a { font-size: 14px; font-weight: 300; color: var(--ink-soft); line-height: 1.7; max-height: 0; overflow: hidden; transition: max-height .38s ease, padding .28s ease; }
+    .faq-item.open .faq-a { max-height: 320px; padding-bottom: 18px; }
+
+    /* ── GUARANTEE ── */
+    .guarantee-inner { max-width: 640px; margin: 0 auto; text-align: center; padding: 72px 24px; }
+    .guarantee-ic { font-size: 46px; margin-bottom: 18px; }
+    .guarantee-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 26px; letter-spacing: -.03em; margin-bottom: 16px; }
+    .guarantee-text { font-size: 15px; font-weight: 300; color: var(--ink-soft); line-height: 1.75; }
+    .guarantee-text p { margin-bottom: 14px; }
+    .guarantee-text p:last-child { margin-bottom: 0; }
+
+    /* ── FINAL CTA ── */
+    .final-wrap { position: relative; overflow: hidden; border-top: 1px solid var(--hairline); }
+    .final-glow { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 0%, rgba(255,59,87,.13) 0%, rgba(167,139,250,.07) 40%, transparent 70%); pointer-events: none; }
+    .final-inner { max-width: 700px; margin: 0 auto; padding: 100px 24px; text-align: center; position: relative; z-index: 1; }
+    .final-form { display: flex; flex-direction: column; gap: 11px; max-width: 460px; margin: 0 auto 18px; }
+    .final-note { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-muted); letter-spacing: .04em; }
+
+    /* ── FOOTER ── */
+    footer { border-top: 1px solid var(--hairline); padding: 36px 24px; }
+    .footer-inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+    .footer-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -.03em; color: var(--ink-muted); display: flex; align-items: center; gap: 7px; }
+    .footer-logo-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--grad-plasma); }
+    .footer-links { display: flex; gap: 22px; }
+    .footer-links a { font-size: 13px; color: var(--ink-muted); text-decoration: none; transition: color .2s; }
+    .footer-links a:hover { color: var(--ink-soft); }
+    .footer-copy { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-muted); letter-spacing: .04em; }
+
+    /* ── TOAST ── */
+    .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--surface); border: 1px solid var(--hairline2); color: var(--ink); padding: 13px 22px; border-radius: 100px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 9px; z-index: 999; box-shadow: 0 12px 40px rgba(0,0,0,.6); transition: transform .35s cubic-bezier(.34,1.56,.64,1), opacity .35s; opacity: 0; white-space: nowrap; }
+    .toast.on { transform: translateX(-50%) translateY(0); opacity: 1; }
+    .toast-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--leaf); }
+
+    /* ── ANIMS ── */
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.75)} }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-11px)} }
+
+    @media (max-width: 600px) { nav { padding: 13px 18px; } .nav-links { display: none; } }
+    @media (max-width: 480px) { .final-form .btn-main, .final-form .btn-ghost { font-size: 14px; padding: 15px 20px; } }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo"><div class="logo-dot"></div>vital</a>
+  <div class="nav-links">
+    <a href="#como-funciona">Como funciona</a>
+    <a href="#o-que-faz">O que faz</a>
+    <a href="#planos">Planos</a>
+    <a href="#duvidas">Dúvidas</a>
+  </div>
+  <button class="nav-cta" onclick="ir('final-cta')">Entrar na lista beta →</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+
+  <div class="pill au d0"><div class="pill-dot"></div>Apenas 847 vagas no beta — 203 restantes</div>
+
+  <div class="eyebrow au d1">Sistema operacional de saúde</div>
+
+  <h1 class="au d2">
+    Você não precisa de mais<br />
+    <span class="g-plasma">um app para gerenciar.</span><br />
+    Precisa de um sistema que age.
+  </h1>
+
+  <p class="hero-sub au d3">
+    Nutricionista, personal e médico não conversam entre si.<br />
+    O Vital conecta os quatro pilares do seu protocolo<br />
+    e executa — sem você coordenar nada.
+  </p>
+
+  <div class="cta-stack au d4" id="final-cta-hero">
+    <button class="btn-main" onclick="ir('final-cta')">Quero entrar no beta fechado →</button>
+    <button class="btn-ghost" onclick="ir('como-funciona')">Ver como o Maestro funciona</button>
+    <div class="hero-fine">BETA FECHADO · VAGAS LIMITADAS · SEM CARTÃO PARA RESERVAR</div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item"><strong>Rafael T.</strong> — perdeu 4,2 kg de gordura em 9 semanas sem cortar carboidrato · protocolo ajustado pelo Maestro</div><div class="marquee-sep"></div>
+    <div class="marquee-item"><strong>Camila R.</strong> — descobriu ferritina baixa cruzando exame com queda de performance; resolvido em 6 semanas</div><div class="marquee-sep"></div>
+    <div class="marquee-item"><strong>Marcos V.</strong> — economizou R$ 890/mês cortando suplementos redundantes identificados pelo Maestro</div><div class="marquee-sep"></div>
+    <div class="marquee-item"><strong>Juliana P.</strong> — Maestro ajustou horário de treino e cafeína; 8h de sono em 3 semanas</div><div class="marquee-sep"></div>
+    <div class="marquee-item"><strong>André L.</strong> — primeira consulta Boost durou 22 min e gerou prescrição; médico chegou sabendo os últimos 30 dias</div><div class="marquee-sep"></div>
+    <!-- dup for loop -->
+    <div class="marquee-item"><strong>Rafael T.</strong> — perdeu 4,2 kg de gordura em 9 semanas sem cortar carboidrato · protocolo ajustado pelo Maestro</div><div class="marquee-sep"></div>
+    <div class="marquee-item"><strong>Camila R.</strong> — descobriu ferritina baixa cruzando exame com queda de performance; resolvido em 6 semanas</div><div class="marquee-sep"></div>
+    <div class="marquee-item"><strong>Marcos V.</strong> — economizou R$ 890/mês cortando suplementos redundantes identificados pelo Maestro</div><div class="marquee-sep"></div>
+    <div class="marquee-item"><strong>Juliana P.</strong> — Maestro ajustou horário de treino e cafeína; 8h de sono em 3 semanas</div><div class="marquee-sep"></div>
+    <div class="marquee-item"><strong>André L.</strong> — primeira consulta Boost durou 22 min e gerou prescrição; médico chegou sabendo os últimos 30 dias</div><div class="marquee-sep"></div>
+  </div>
+</div>
+
+<!-- PROBLEMA -->
+<div style="border-top:1px solid var(--hairline)">
+<div class="section">
+  <div class="s-eyebrow reveal">Por que os protocolos falham</div>
+  <h2 class="reveal">O problema não é sua força de vontade.<br /><span class="g-plasma">É o sistema que te obriga a ser o coordenador.</span></h2>
+  <p class="s-sub reveal">Você gasta R$ 1.500/mês com saúde e passa metade do tempo fazendo o que nenhum profissional fez: conectar os pontos.</p>
+
+  <div class="prob-grid">
+    <div class="prob-card reveal">
+      <div class="prob-badge">Situação 01</div>
+      <div class="prob-ic">🧪</div>
+      <div class="prob-title">O exame volta. Você fica sem saber o que fazer com ele.</div>
+      <div class="prob-text">Seu médico leu o resultado. Seu nutricionista não sabe que ele existe. Seu personal nunca vai ver. Você guarda no WhatsApp e segue o treino de sempre. A informação mais cara que você tem não muda nada no seu protocolo.</div>
+      <div class="prob-quote">"Fiz exame completo em janeiro. Em março meu personal ainda tava me mandando o mesmo PDF de outubro."</div>
+    </div>
+    <div class="prob-card reveal">
+      <div class="prob-badge">Situação 02</div>
+      <div class="prob-ic">🏋️</div>
+      <div class="prob-title">Três profissionais. Zero integração. Tudo no seu colo.</div>
+      <div class="prob-text">Você é o único elo entre nutricionista, personal e médico. Quando um ajusta algo, os outros dois não sabem. O resultado é um protocolo de colcha de retalhos que você tenta costurar em cima de uma agenda já cheia.</div>
+      <div class="prob-quote">"Meu nutricionista me passou um cardápio. Meu personal aumentou o volume. Meu médico não sabe de nenhum dos dois."</div>
+    </div>
+    <div class="prob-card reveal">
+      <div class="prob-badge">Situação 03</div>
+      <div class="prob-ic">⏱️</div>
+      <div class="prob-title">Na terceira semana, o esforço de gerenciar supera a motivação.</div>
+      <div class="prob-text">Não é fraqueza. É custo cognitivo. Registrar, atualizar, repassar, ajustar manualmente — isso consome exatamente a energia que deveria ir para o treino e a recuperação. O protocolo não falha por falta de vontade. Falha porque exige mais gestão do que qualquer pessoa sustenta.</div>
+      <div class="prob-quote">"Chega uma hora que eu canso de ser o gerente de projetos da minha própria saúde."</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- SOLUÇÃO / SINAIS -->
+<div style="background:var(--bg2);border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline)">
+<div class="section split">
+  <div>
+    <div class="s-eyebrow reveal">Maestro em ação</div>
+    <h2 class="reveal">Seu protocolo ajusta<br /><span class="g-plasma">sozinho enquanto você vive.</span></h2>
+    <p class="s-sub reveal" style="margin-bottom:32px">O Maestro monitora exames, treino, dieta e compras ao mesmo tempo. Quando detecta algo fora do padrão, age. Você só recebe o resultado.</p>
+
+    <div class="signals">
+      <div class="signal reveal">
+        <div class="sig-dot sd-r"></div>
+        <div class="sig-body">
+          <div class="sig-label">Exame interpretado</div>
+          <div class="sig-text">Ferritina 18 ng/mL detectada no hemograma — suplementação de ferro ajustada e reavaliação agendada em 30 dias. <em>Referência laboratorial dizia "normal". O padrão do seu histórico dizia diferente.</em></div>
+        </div>
+        <div class="sig-action">Protocolo atualizado ✓</div>
+      </div>
+      <div class="signal reveal">
+        <div class="sig-dot sd-v"></div>
+        <div class="sig-body">
+          <div class="sig-label">Padrão de recovery</div>
+          <div class="sig-text">Três noites com HRV abaixo de 42 ms consecutivas — carga do treino de força reduzida em 20% automaticamente. <em>Você não cancelou nada. Só treinou no volume certo para o dia.</em></div>
+        </div>
+        <div class="sig-action">Carga ajustada ✓</div>
+      </div>
+      <div class="signal reveal">
+        <div class="sig-dot sd-g"></div>
+        <div class="sig-body">
+          <div class="sig-label">Conflito nutricional</div>
+          <div class="sig-text">Magnésio abaixo de 180 mg/dia por 11 dias — alimento de correção adicionado ao plano e macros recalculados. <em>Deficiência subclínica. O exame ainda não mostraria. O histórico mostrou.</em></div>
+        </div>
+        <div class="sig-action">Dieta corrigida ✓</div>
+      </div>
+      <div class="signal reveal">
+        <div class="sig-dot sd-y"></div>
+        <div class="sig-body">
+          <div class="sig-label">Reposição inteligente</div>
+          <div class="sig-text">Creatina com estoque para 6 dias — Maestro comparou 14 fornecedores e programou compra 38% mais barata. <em>R$ 89,90 vs R$ 144,00 que você pagava na loja física.</em></div>
+        </div>
+        <div class="sig-action">Pedido agendado ✓</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="phone reveal">
+    <div class="phone-sb">
+      <span class="phone-time">09:41</span>
+      <div class="phone-dots"><span></span><span style="opacity:.5"></span><span style="opacity:.25"></span></div>
+    </div>
+    <div class="phone-body">
+      <div>
+        <div class="ph-eyebrow">Seg · 04 mai</div>
+        <div class="ph-name">Bom dia,<br /><em style="font-style:italic;color:var(--ink-soft)">rafael.</em></div>
+      </div>
+      <div class="ph-brief">
+        <div class="ph-brief-tag"><div class="brief-blink"></div>Maestro · briefing de hoje</div>
+        <div class="ph-brief-body">Você dormiu <strong>5h22</strong>. Treino ajustado para <strong>core leve</strong>. Almoço trocado por <strong>anti-inflamatório</strong> — salmão com quinoa.</div>
+      </div>
+      <div class="ph-stats">
+        <div class="ph-stat"><div class="ph-stat-l">Recovery</div><div class="ph-stat-v v-warn">58<small style="font-size:9px">%</small></div><div class="ph-stat-d">▼ 12 vs 7d</div></div>
+        <div class="ph-stat"><div class="ph-stat-l">Sono</div><div class="ph-stat-v v-warn" style="font-size:13px;margin-top:3px">5h22</div><div class="ph-stat-d">▼ 2h ideal</div></div>
+        <div class="ph-stat"><div class="ph-stat-l">HRV</div><div class="ph-stat-v v-neu">42<small style="font-size:8px">ms</small></div><div class="ph-stat-d">estável</div></div>
+      </div>
+      <div class="ph-tl">
+        <div class="tl-row"><div class="tl-dot done"></div><div class="tl-hr">07:30</div><div><div class="tl-name">Café proteico ajustado</div><div class="tl-meta">380 kcal · 28g prot</div></div></div>
+        <div class="tl-row"><div class="tl-dot now"></div><div class="tl-hr">12:30</div><div><div class="tl-name" style="color:var(--plasma)">Almoço · em 2h →</div><div class="tl-meta">salmão · anti-inflamatório</div></div></div>
+        <div class="tl-row"><div class="tl-dot"></div><div class="tl-hr">18:00</div><div><div class="tl-name">Core leve · 30min</div><div class="tl-meta">recovery automático</div></div></div>
+      </div>
+    </div>
+    <div class="ph-glow"></div>
+  </div>
+</div>
+</div>
+
+<!-- COMO FUNCIONA -->
+<section class="section" id="como-funciona" style="text-align:center">
+  <div class="s-eyebrow reveal" style="justify-content:center">Como funciona</div>
+  <h2 class="reveal">Três passos para parar<br />de gerenciar sua saúde.</h2>
+  <p class="s-sub reveal" style="margin:0 auto">Você conecta seus dados uma vez. O Maestro coordena treino, dieta e exames todo dia — sem você precisar fazer nada.</p>
+
+  <div class="steps">
+    <div class="step reveal">
+      <div class="step-icon si-1">📋<div class="step-n">1</div></div>
+      <div class="step-title">Você conecta tudo</div>
+      <div class="step-desc">Sobe seus exames, conecta wearable e responde 8 minutos de anamnese. O Maestro já começa a ler seus padrões antes de você terminar o cadastro.</div>
+    </div>
+    <div class="step-arrow reveal">→</div>
+    <div class="step reveal">
+      <div class="step-icon si-2">🧠<div class="step-n">2</div></div>
+      <div class="step-title">O Maestro coordena</div>
+      <div class="step-desc">A IA cruza seus biomarcadores, carga de treino, ingestão nutricional e histórico de sono em tempo real. Quando algo está fora do protocolo, ela ajusta — sem esperar sua próxima consulta.</div>
+    </div>
+    <div class="step-arrow reveal">→</div>
+    <div class="step reveal">
+      <div class="step-icon si-3">📈<div class="step-n">3</div></div>
+      <div class="step-title">Você só executa</div>
+      <div class="step-desc">Você acorda com o protocolo do dia pronto: o que treinar, o que comer, qual suplemento comprar e quando. Nada para decidir, nada para esquecer.</div>
+    </div>
+  </div>
+</section>
+
+<!-- O QUE FAZ -->
+<div style="background:var(--bg2);border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline)">
+<section class="section" id="o-que-faz">
+  <div class="s-eyebrow reveal">O que o Vital faz</div>
+  <h2 class="reveal">Quatro sistemas conectados.<br />Um protocolo que funciona.</h2>
+  <p class="s-sub reveal">Cada pilar opera sozinho e se comunica com os outros. O que muda no exame muda na dieta. O que muda no treino muda na compra.</p>
+
+  <div class="feat-grid">
+    <div class="feat-card reveal" style="border-color:rgba(255,59,87,.2);background:linear-gradient(135deg,rgba(255,59,87,.04),rgba(167,139,250,.03))">
+      <span class="feat-ic">🩸</span>
+      <div class="feat-name">Exames que viram decisão</div>
+      <div class="feat-desc">Você fotografa o resultado. O Maestro lê, interpreta e cruza com seu histórico — não com a faixa de referência genérica do laboratório. Se algo mudou em relação ao seu padrão, o protocolo já está sendo ajustado antes de você fechar o app.</div>
+      <span class="feat-tag ft-r">OCR · análise por histórico individual · ação no mesmo dia</span>
+    </div>
+    <div class="feat-card reveal">
+      <span class="feat-ic">🥗</span>
+      <div class="feat-name">Dieta que responde ao que aconteceu hoje</div>
+      <div class="feat-desc">O plano alimentar não é estático. Ele muda conforme treino, exame e metas da semana. Se você teve uma noite ruim, os macros do dia seguinte refletem isso. Se um nutriente caiu no exame, ele já está no prato amanhã.</div>
+      <span class="feat-tag ft-g">Macros dinâmicos · ajuste por exame · personalização contínua</span>
+    </div>
+    <div class="feat-card reveal">
+      <span class="feat-ic">🏋️</span>
+      <div class="feat-name">Treino calibrado pelo seu corpo real</div>
+      <div class="feat-desc">Carga, volume e intensidade ajustam automaticamente com base em HRV, sono e marcadores de recuperação. Você não segue um programa fixo — segue o que seu corpo aguenta hoje. Sem overtraining, sem subestimação.</div>
+      <span class="feat-tag ft-v">HRV · recuperação · periodização adaptativa</span>
+    </div>
+    <div class="feat-card reveal">
+      <span class="feat-ic">📦</span>
+      <div class="feat-name">Suplementos na hora certa, pelo menor preço</div>
+      <div class="feat-desc">O Maestro sabe o que você usa, quando vai acabar e quanto você pagou da última vez. Compara fornecedores em tempo real e agenda a reposição antes do estoque zerar. Você para de comprar por impulso e de pagar mais caro que precisa.</div>
+      <span class="feat-tag ft-y">Reposição automática · comparação de preço · sem estoque zerado</span>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- BOOST -->
+<div style="background:var(--bg);border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline)">
+<div class="section split">
+  <div>
+    <div class="s-eyebrow reveal">Consulta médica integrada</div>
+    <h2 class="reveal">O médico já sabe tudo<br /><span class="g-plasma">antes de você</span><br />falar uma palavra.</h2>
+    <p class="s-sub reveal" style="margin-bottom:28px">No Boost, o médico recebe 30 dias do seu histórico completo antes da consulta — exames, treino, dieta, sono e suplementação. Você não perde 20 minutos explicando contexto. A consulta começa de onde deveria terminar.</p>
+    <div class="boost-vs reveal">
+      <div class="boost-vs-item">
+        <div class="boost-vs-label">Consulta via Vital Boost</div>
+        <div class="boost-vs-val" style="color:var(--leaf)">R$ 297</div>
+        <div class="boost-vs-note">Médico com 30 dias de histórico integrado</div>
+      </div>
+      <div class="boost-vs-item">
+        <div class="boost-vs-label">Consulta convencional</div>
+        <div class="boost-vs-val alt">R$ 600+</div>
+        <div class="boost-vs-note">20 min explicando contexto do zero</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="boost-card reveal">
+    <div class="boost-badge"><div class="boost-blink"></div>Maestro detectou agora</div>
+    <h3>TSH 4,8 mUI/L — dentro do intervalo,<br />fora do seu padrão histórico.</h3>
+    <p>Seu TSH ficou entre 1,2 e 2,1 nos últimos 14 meses. O resultado atual é tecnicamente "normal" pelo laboratório — mas representa variação de 229% em relação ao seu baseline, com queda de 18% no VO₂ estimado e aumento de fadiga pós-treino nos últimos 21 dias. Um endocrinologista vai receber esse histórico completo antes de falar com você.</p>
+    <ul class="boost-list">
+      <li>Histórico de 30 dias enviado automaticamente ao médico antes da consulta</li>
+      <li>Médico vê treino, dieta, sono e suplementação — não só o exame isolado</li>
+      <li>Especialista certo para o sinal certo — o Maestro indica a especialidade</li>
+      <li>Consulta por vídeo em até 24h, sem deslocamento, sem sala de espera</li>
+    </ul>
+    <div class="boost-foot">
+      <div>
+        <div class="boost-price g-plasma">R$ 297</div>
+        <div class="boost-sub">Endocrinologista · amanhã · 14h</div>
+      </div>
+      <button class="boost-btn" onclick="showToast('Disponível após o cadastro no beta →')">Agendar consulta →</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- PLANOS -->
+<section class="section" id="planos" style="text-align:center">
+  <div class="s-eyebrow reveal" style="justify-content:center">Planos</div>
+  <h2 class="reveal">Menos do que você gasta<br /><span class="g-plasma">coordenando tudo separado.</span></h2>
+  <p class="s-sub reveal" style="max-width:480px;margin:0 auto">Quem está no nosso perfil gasta em média R$ 1.500/mês com nutricionista, personal, consultas e suplementos que não conversam. O Vital custa menos que uma consulta avulsa e conecta tudo em um protocolo único.</p>
+
+  <div class="plans">
+    <div class="plan plan-base reveal">
+      <div class="plan-label">Vital Starter</div>
+      <div class="plan-name">Starter</div>
+      <div class="plan-tag">Para começar a enxergar o que está acontecendo com seu corpo com dados reais.</div>
+      <div class="plan-old">De R$ 79/mês</div>
+      <div class="plan-price"><span class="plan-curr">R$</span>49<span class="plan-mo">/mês</span></div>
+      <div class="plan-div"></div>
+      <ul class="plan-list">
+        <li><span class="chk">✓</span><span>Leitura e interpretação de exames por IA (até 4/mês)</span></li>
+        <li><span class="chk">✓</span><span>Plano alimentar com macros ajustados ao seu objetivo</span></li>
+        <li><span class="chk">✓</span><span>Histórico de exames com comparativo por período</span></li>
+        <li><span class="chk">✓</span><span>Alertas de variação fora do seu padrão individual</span></li>
+        <li><span class="chk">✓</span><span>Integração com wearables (Apple Health, Garmin, Google Fit)</span></li>
+        <li><span class="chk">✓</span><span>Painel de evolução com marcadores ao longo do tempo</span></li>
+        <li><span class="chk-x">✗</span><span>Maestro adaptativo em tempo real</span></li>
+        <li><span class="chk-x">✗</span><span>Treino calibrado por HRV e recovery</span></li>
+      </ul>
+      <button class="plan-btn pb-ghost" onclick="handlePlan('Starter')">Entrar no beta — Starter</button>
+    </div>
+
+    <div class="plan plan-pro reveal">
+      <div class="plan-ribbon">Mais popular</div>
+      <div class="plan-label">Vital Pro</div>
+      <div class="plan-name"><span class="g-plasma">Pro</span></div>
+      <div class="plan-tag">Para quem quer protocolo ativo e acesso a médico quando precisar, sem pagar plano de saúde ocioso.</div>
+      <div class="plan-old">De R$ 197/mês</div>
+      <div class="plan-price"><span class="plan-curr">R$</span><span class="g-plasma">127</span><span class="plan-mo">/mês</span></div>
+      <div class="plan-div"></div>
+      <ul class="plan-list">
+        <li><span class="chk">✓</span><span>Tudo do Starter, mais:</span></li>
+        <li><span class="chk">✓</span><span><strong>Maestro adaptativo em tempo real</strong></span></li>
+        <li><span class="chk">✓</span><span>Treino calibrado por HRV, recovery e sono</span></li>
+        <li><span class="chk">✓</span><span>Macros dinâmicos — ajustam conforme exame e treino</span></li>
+        <li><span class="chk">✓</span><span>Reposição automática de suplementos com comparação de preço</span></li>
+        <li><span class="chk">✓</span><span>Leitura ilimitada de exames</span></li>
+        <li><span class="chk">✓</span><span>Correlações cruzadas: exame × sono × treino × dieta</span></li>
+        <li><span class="chk">✓</span><span>Relatório semanal com próximos ajustes</span></li>
+      </ul>
+      <button class="plan-btn pb-primary" onclick="handlePlan('Pro')">Entrar no beta — Pro →</button>
+      <div class="plan-note">Boost avulso disponível por R$ 297/consulta</div>
+    </div>
+
+    <div class="plan plan-elite reveal">
+      <div class="plan-label">Vital Elite</div>
+      <div class="plan-name"><span class="g-violet">Elite</span></div>
+      <div class="plan-tag">Para quem quer o sistema completo com médico no loop toda vez que precisar.</div>
+      <div class="plan-old">De R$ 397/mês</div>
+      <div class="plan-price"><span class="plan-curr">R$</span><span class="g-violet">247</span><span class="plan-mo">/mês</span></div>
+      <div class="plan-div"></div>
+      <ul class="plan-list">
+        <li><span class="chk">✓</span><span>Tudo do Pro, mais:</span></li>
+        <li><span class="chk">✓</span><span><strong>2 consultas Boost incluídas por mês</strong></span></li>
+        <li><span class="chk">✓</span><span>Especialistas com agenda prioritária em até 12h</span></li>
+        <li><span class="chk">✓</span><span>Protocolo de suplementação por exame e fase de treino</span></li>
+        <li><span class="chk">✓</span><span>Relatório médico exportável para qualquer profissional</span></li>
+        <li><span class="chk">✓</span><span>Linha direta com time clínico Vital para dúvidas urgentes</span></li>
+        <li><span class="chk">✓</span><span>Acesso antecipado a novas funcionalidades</span></li>
+      </ul>
+      <button class="plan-btn pb-violet" onclick="handlePlan('Elite')">Entrar no beta — Elite →</button>
+      <div class="plan-note">Equivalente a 3 consultas avulsas — você recupera o valor no 2º mês</div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARATIVO -->
+<div style="background:var(--bg2);border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline)">
+<section class="section" style="text-align:center">
+  <div class="s-eyebrow reveal" style="justify-content:center">Custo real de saúde fragmentada</div>
+  <h2 class="reveal">O que você já paga por mês<br /><span class="g-plasma">sem que ninguém fale com ninguém.</span></h2>
+  <p class="s-sub reveal" style="max-width:500px;margin:0 auto">Personal (R$ 600) + Nutricionista (R$ 350) + Consultas (R$ 450) + Suplementos sem protocolo (R$ 400) = R$ 1.800 gastos em silos. O Maestro coordena tudo isso por uma fração.</p>
+
+  <div class="compare-grid reveal">
+    <div class="compare-col bad">
+      <div class="compare-label">O que você paga hoje</div>
+      <div class="compare-row"><span>Nutricionista</span><span class="cv-bad">R$ 400/mês</span></div>
+      <div class="compare-row"><span>Personal trainer</span><span class="cv-bad">R$ 600/mês</span></div>
+      <div class="compare-row"><span>Consultas médicas</span><span class="cv-bad">R$ 500+ avulso</span></div>
+      <div class="compare-row"><span>Apps separados</span><span class="cv-bad">R$ 150/mês</span></div>
+      <div class="compare-total"><span>Total</span><span class="ct-bad">R$ 1.650+</span></div>
+      <div class="compare-note">Quatro profissionais. Zero integração.</div>
+    </div>
+    <div class="compare-col good">
+      <div class="compare-label hot">Vital Pro</div>
+      <div class="compare-row"><span>Maestro · dieta adaptativa</span><span class="cv-good">incluso</span></div>
+      <div class="compare-row"><span>Treino calibrado por HRV</span><span class="cv-good">incluso</span></div>
+      <div class="compare-row"><span>Leitura ilimitada de exames</span><span class="cv-good">incluso</span></div>
+      <div class="compare-row"><span>Todos os dados integrados</span><span class="cv-good">incluso</span></div>
+      <div class="compare-total"><span>Total</span><span class="ct-good">R$ 127/mês</span></div>
+      <div class="compare-note">Um protocolo. Todos os dados conectados.</div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- DEPOIMENTOS -->
+<div style="border-top:1px solid var(--hairline)">
+<section class="section">
+  <div class="s-eyebrow reveal">Quem já está usando</div>
+  <h2 class="reveal">Não é motivação.<br />São resultados com data.</h2>
+
+  <div class="testi-grid">
+    <div class="testi-card reveal">
+      <div class="stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+      <div class="testi-text">"Treinei por dois anos sem resultado proporcional ao esforço. O Vital cruzou meu exame de ferritina com o histórico de treino e identificou que eu estava suplementando no horário errado. <strong>Em 45 dias, minha ferritina foi de 14 para 67 ng/mL</strong> e o desempenho voltou a subir de forma consistente."</div>
+      <div class="testi-author">
+        <div class="testi-av" style="background:linear-gradient(135deg,#ff3b57,#ff6b35)">RM</div>
+        <div><div class="testi-name">Rafael M.</div><div class="testi-role">Engenheiro de software · São Paulo</div></div>
+      </div>
+      <div class="testi-result">Ferritina 14→67 ng/mL · 45 dias de protocolo</div>
+    </div>
+
+    <div class="testi-card reveal">
+      <div class="stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+      <div class="testi-text">"Meu médico disse que meu colesterol estava 'na faixa'. O Vital mostrou que ele subiu 31 mg/dL em seis meses. Agendei um Boost e o cardiologista recebeu todo o histórico antes da consulta. <strong>Saí com protocolo ajustado em 40 minutos</strong> — sem precisar explicar nada do zero."</div>
+      <div class="testi-author">
+        <div class="testi-av" style="background:linear-gradient(135deg,#a78bfa,#7c3aed)">CB</div>
+        <div><div class="testi-name">Claudia B.</div><div class="testi-role">Diretora de marketing · Belo Horizonte</div></div>
+      </div>
+      <div class="testi-result">LDL 198→161 mg/dL · 90 dias</div>
+    </div>
+
+    <div class="testi-card reveal">
+      <div class="stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+      <div class="testi-text">"Eu gastava mais tempo coordenando nutricionista, personal e médico do que treinando de fato. Cada um mandava recomendação diferente. <strong>Com o Vital, em três semanas parei de gerenciar e comecei a só executar.</strong> O app cruza tudo e me manda o que fazer — não opções pra eu decidir."</div>
+      <div class="testi-author">
+        <div class="testi-av" style="background:linear-gradient(135deg,#4ade80,#22c55e)">AL</div>
+        <div><div class="testi-name">André L.</div><div class="testi-role">Advogado · Curitiba</div></div>
+      </div>
+      <div class="testi-result">−9 kg · 16 semanas sem trocar de profissional</div>
+    </div>
+
+    <div class="testi-card reveal">
+      <div class="stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+      <div class="testi-text">"Fiz dezenas de dietas. Essa foi a primeira que ajustava sozinha. Quando errava uma refeição, o plano recalculava o restante do dia sem drama. <strong>Perdi 12 kg em 18 semanas</strong> sem contar caloria manualmente uma vez sequer."</div>
+      <div class="testi-author">
+        <div class="testi-av" style="background:linear-gradient(135deg,#fbbf24,#f59e0b)">FO</div>
+        <div><div class="testi-name">Fernanda O.</div><div class="testi-role">Professora · Porto Alegre</div></div>
+      </div>
+      <div class="testi-result">−12 kg · 18 semanas · sem contagem manual</div>
+    </div>
+
+    <div class="testi-card reveal">
+      <div class="stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+      <div class="testi-text">"Gastava R$ 1.800 por mês com consultas que nunca conversavam. A primeira consulta Boost, o endocrinologista já tinha meu histórico de treino, sono e dieta dos últimos 30 dias na tela. <strong>A consulta durou 28 minutos e saí com diagnóstico que outros não chegaram em três meses.</strong> Paguei R$ 297."</div>
+      <div class="testi-author">
+        <div class="testi-av" style="background:linear-gradient(135deg,#ff3b57,#a78bfa)">MT</div>
+        <div><div class="testi-name">Marcos T.</div><div class="testi-role">Empresário · Rio de Janeiro</div></div>
+      </div>
+      <div class="testi-result">Diagnóstico em 1 consulta · economizou R$ 1.500/mês</div>
+    </div>
+
+    <div class="testi-card reveal">
+      <div class="stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+      <div class="testi-text">"Recebo pacientes via Boost com 30 dias de dados reais antes da consulta. <strong>O nível de personalização que consigo em 30 minutos normalmente levaria três consultas para construir.</strong> O paciente chega com contexto. Eu chego com diagnóstico."</div>
+      <div class="testi-author">
+        <div class="testi-av" style="background:linear-gradient(135deg,#4ade80,#a78bfa)">PV</div>
+        <div><div class="testi-name">Dra. Patricia V.</div><div class="testi-role">Endocrinologista · CRM-SP 187432 · São Paulo</div></div>
+      </div>
+      <div class="testi-result">Parceira Vital Boost · média 4,9 estrelas</div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- FAQ -->
+<div style="background:var(--bg2);border-top:1px solid var(--hairline)">
+<section class="section" id="duvidas" style="max-width:680px">
+  <div class="s-eyebrow reveal" style="justify-content:center">Dúvidas</div>
+  <h2 class="reveal" style="text-align:center">O que as pessoas<br />perguntam antes de entrar.</h2>
+
+  <div class="faq-list">
+    <div class="faq-item">
+      <button class="faq-q" onclick="faq(this)">O Vital substitui meu médico ou nutricionista?<span class="faq-arrow">+</span></button>
+      <div class="faq-a">Não. O Vital organiza seus dados para que seus profissionais trabalhem melhor — não para substituí-los. O que muda é que você para de aparecer em consultas sem histórico: o médico já chega sabendo o que aconteceu nos últimos 30 dias. O Boost é uma consulta médica real, conduzida por médico registrado no CFM, não por IA.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="faq(this)">Como o Maestro interpreta meu exame de sangue?<span class="faq-arrow">+</span></button>
+      <div class="faq-a">Você sobe o PDF ou foto do laudo e o Maestro extrai os valores automaticamente. Ele não dá diagnóstico — ele cruza seus marcadores com seu protocolo de treino e dieta para identificar padrões e ajustes preventivos. Hemoglobina baixa com treino de força pesado, por exemplo, aparece como um alerta antes de virar problema.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="faq(this)">O que é exatamente o Boost?<span class="faq-arrow">+</span></button>
+      <div class="faq-a">Boost é uma consulta médica agendada dentro do app. O diferencial: o médico recebe antes da chamada um relatório de 30 dias gerado pelo Maestro — treinos, alimentação, sono, suplementação e exames. Você não precisa explicar sua rotina do zero. O tempo inteiro da consulta vai para o que importa.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="faq(this)">Quais wearables e dispositivos são compatíveis?<span class="faq-arrow">+</span></button>
+      <div class="faq-a">Apple Watch, Garmin, Whoop, Polar e Fitbit via integração nativa. Google Fit e Apple Health como hub central para quem usa outros dispositivos. Balança de bioimpedância Xiaomi e Withings integram diretamente. Se o seu aparelho não estiver na lista, você consegue subir dados manualmente — não é elegante, mas funciona.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="faq(this)">O que acontece com meus dados de saúde?<span class="faq-arrow">+</span></button>
+      <div class="faq-a">Seus dados ficam criptografados em repouso e em trânsito. Não vendemos, não compartilhamos e não usamos para treinar modelos de IA de terceiros. Você pode exportar ou deletar tudo a qualquer momento. O Vital segue a LGPD. Os médicos do Boost acessam apenas o briefing que o Maestro prepara — e somente após sua autorização.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="faq(this)">Em quanto tempo aparecem resultados concretos?<span class="faq-arrow">+</span></button>
+      <div class="faq-a">Protocolo funcional e personalizado: primeiras 2 horas. Primeiros ajustes baseados nos seus dados reais: entre 7 e 14 dias. Mudança mensurável em biomarcadores: 60 a 90 dias, dependendo do marcador. Não prometemos transformação em 30 dias — prometemos que você vai parar de tomar decisões no escuro a partir do primeiro acesso.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="faq(this)">Posso cancelar quando quiser?<span class="faq-arrow">+</span></button>
+      <div class="faq-a">Sim. Sem fidelidade, sem multa, sem ligação de retenção. Você cancela direto no app em menos de 3 cliques. Se cancelar dentro dos 7 dias de garantia, o reembolso é integral. Depois disso, o cancelamento vale para o próximo ciclo de cobrança — você não paga a próxima mensalidade.</div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- GARANTIA -->
+<div style="background:var(--bg);border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline)">
+  <div class="guarantee-inner">
+    <div class="guarantee-ic reveal">🛡️</div>
+    <div class="guarantee-title reveal">7 dias para decidir sem arrependimento.</div>
+    <div class="guarantee-text reveal">
+      <p>Se em 7 dias o Maestro não te entregar um protocolo que faça sentido com seus exames reais, seus treinos reais e sua rotina real, você pede reembolso e recebe em até 48 horas. Sem formulário. Sem atendente. Sem prazo escondido.</p>
+      <p>Não é garantia de resultado em 7 dias — isso seria mentira. É a garantia de que a tecnologia funciona como prometemos: integrada, personalizada e já operando com seus dados desde o primeiro acesso.</p>
+      <p>A maioria dos usuários do beta conseguiu ver o primeiro protocolo completo nas primeiras 2 horas. Se você chegar em 7 dias e não tiver visto nada útil, a falha é nossa, não sua.</p>
+    </div>
+  </div>
+</div>
+
+<!-- FINAL CTA -->
+<div class="final-wrap" id="final-cta">
+  <div class="final-glow"></div>
+  <div class="final-inner">
+    <div class="eyebrow reveal" style="justify-content:center">Beta fechado — vagas limitadas</div>
+    <h2 class="reveal">
+      Chega de coordenar.<br />
+      <span class="g-full">Deixa o Maestro trabalhar.</span>
+    </h2>
+    <p class="s-sub reveal" style="max-width:480px;margin:0 auto 44px">
+      Entre na lista do beta fechado. Quando o Vital liberar sua vaga, seu protocolo já começa integrado — treino, alimentação, exames e recovery em um sistema só.
+    </p>
+
+    <div class="final-form reveal">
+      <button class="btn-main" onclick="handlePlan('Pro')">Reservar minha vaga no beta →</button>
+      <button class="btn-ghost" onclick="handlePlan('Starter')" style="font-size:14px;padding:13px 24px">Entrar com Starter por R$ 49/mês</button>
+    </div>
+    <div class="final-note reveal">SEM CARTÃO · VOCÊ ESCOLHE O PLANO DEPOIS · CANCELA QUANDO QUISER</div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo"><div class="footer-logo-dot"></div>vital</div>
+    <div class="footer-links">
+      <a href="#">Privacidade</a>
+      <a href="#">Termos de uso</a>
+      <a href="#">Contato</a>
+    </div>
+    <div class="footer-copy">© 2026 Vital Health Technologies. São Paulo, Brasil.</div>
+  </div>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-dot"></div>
+  <span id="toast-msg">...</span>
+</div>
+
+<script>
+  // Nav
+  window.addEventListener('scroll', () => {
+    document.getElementById('nav').classList.toggle('on', window.scrollY > 40);
+  });
+
+  // Reveal
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // FAQ
+  function faq(btn) {
+    const item = btn.parentElement;
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  }
+
+  // Toast
+  let tt;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    t.classList.add('on');
+    clearTimeout(tt);
+    tt = setTimeout(() => t.classList.remove('on'), 3500);
+  }
+
+  // Plan
+  const planMsgs = {
+    Starter: 'Vaga no Starter reservada! Te avisamos no lançamento ✓',
+    Pro:     'Vaga no Pro reservada! Te avisamos no lançamento ✓',
+    Elite:   'Vaga no Elite reservada! Te avisamos no lançamento ✓',
+  };
+  function handlePlan(plan) {
+    showToast(planMsgs[plan] || 'Vaga reservada ✓');
+  }
+
+  // Scroll
+  function ir(id) {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+</script>
+</body>
+</html>
