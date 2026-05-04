@@ -1,0 +1,9 @@
+{
+  "framework": null,
+  "buildCommand": null,
+  "outputDirectory": ".",
+  "rewrites": [
+    { "source": "/app", "destination": "/index.html" },
+    { "source": "/landing", "destination": "/landing.html" }
+  ]
+}

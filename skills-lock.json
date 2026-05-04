@@ -1,0 +1,509 @@
+{
+  "version": 1,
+  "skills": {
+    "accessorysetupkit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/accessorysetupkit/SKILL.md",
+      "computedHash": "16074b580cf24b828fd568cc9aed725049e4c34d5eb269a544958aa335b3b0e4"
+    },
+    "activitykit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/activitykit/SKILL.md",
+      "computedHash": "8f94fdf18fe939e02527547a142d1b3b8a2138f89d36f7947602634ff0cbdbe3"
+    },
+    "adattributionkit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/adattributionkit/SKILL.md",
+      "computedHash": "7d2e00b5dd82fa06606c39a1a8369b29353c4983894750d6da6361589aef445b"
+    },
+    "alarmkit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/alarmkit/SKILL.md",
+      "computedHash": "1a408d991d2ff48e7b2bd80e8b19cecd1cd7873da9d63afd93d32b197eeca879"
+    },
+    "app-clips": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/app-clips/SKILL.md",
+      "computedHash": "776b2aa5a8565956ce9adbe8a31b695f3af8eeb026b346a1ebe295677c665327"
+    },
+    "app-intents": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/app-intents/SKILL.md",
+      "computedHash": "a35bb3f5fde413a3059d84e0f99bb0a4e9a88208fa89264fcb4f630a92da368c"
+    },
+    "app-store-optimization": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/app-store-optimization/SKILL.md",
+      "computedHash": "b8fcba4caf96704b25ce96c22bce7212412543495a0f3ee1a12a735f10f6bac4"
+    },
+    "app-store-review": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/app-store-review/SKILL.md",
+      "computedHash": "fa6c98d655269eb1181fad4e29f19c8bad317313645fb41eb69e6bc1f14d49fe"
+    },
+    "apple-on-device-ai": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/apple-on-device-ai/SKILL.md",
+      "computedHash": "a517fc5ec1b420a5f45a6cf18f5e051d43073ffa6566af39a775e10047df79e4"
+    },
+    "appmigrationkit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/appmigrationkit/SKILL.md",
+      "computedHash": "8187c016a095db8f34312ce715493b1c3f5a053a599a901262ad4a1394f81a62"
+    },
+    "audioaccessorykit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/audioaccessorykit/SKILL.md",
+      "computedHash": "1689d151e016f047eb1cf910423bd31e86c0e204b0c75eb56b9ade8dcb56f4fc"
+    },
+    "authentication": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/authentication/SKILL.md",
+      "computedHash": "3cbcd32737b549f8427094c2a791c0054c2fbb24c7a66d48b53a44b4e3cc5f2e"
+    },
+    "avkit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/avkit/SKILL.md",
+      "computedHash": "6bd0ffe8cec2cc04f07b40146a507e874b8ca8a06e62f7a5a0628eb0fdf209e1"
+    },
+    "background-processing": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/background-processing/SKILL.md",
+      "computedHash": "0574bd869ab24d636c772932af0121f2866b06bee3adc8ebe031fcd0c4be6dc7"
+    },
+    "browserenginekit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/browserenginekit/SKILL.md",
+      "computedHash": "4e6cc7eb743ebf9e4817b30b149ad4c97eea286833a5d80a3f7ecfcd5d9d0517"
+    },
+    "callkit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/callkit/SKILL.md",
+      "computedHash": "aa021d24c4e3e7385704f410b2995c35dafcec88ddc0825d723a01e4df35e400"
+    },
+    "carplay": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/carplay/SKILL.md",
+      "computedHash": "2247fe50719c3e5a168c51136e4296ae04c8023168438068ae3cc9c2e510be33"
+    },
+    "cloudkit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/cloudkit/SKILL.md",
+      "computedHash": "7ee8804f48422027a99b6220192176cafcc513fc401576c92d0fdded1f1c5bf5"
+    },
+    "contacts-framework": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/contacts-framework/SKILL.md",
+      "computedHash": "f53a8f20e0aafb90fde28b26ffb624addfd2d0aa5f9c151d365c6a5777a88e90"
+    },
+    "core-bluetooth": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/core-bluetooth/SKILL.md",
+      "computedHash": "8adb7aaca962a08d72a9c3f63995a7cbeb4b6d31152b0f9d8f312eed2e71d3c2"
+    },
+    "core-data": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/core-data/SKILL.md",
+      "computedHash": "ecf45ff41a723e0c79f7db1fb84b3d94b70f774e557c6ba4f6eb4b320b20cc81"
+    },
+    "core-motion": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/core-motion/SKILL.md",
+      "computedHash": "c97e87e14a37471565b72806327e790076fce9da80fb42c08939a2a8f513b9f0"
+    },
+    "core-nfc": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/core-nfc/SKILL.md",
+      "computedHash": "3ced86b3e03e397900b02edff09214e3414a4bb2efcc2d67b9592842916e199d"
+    },
+    "coreml": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/coreml/SKILL.md",
+      "computedHash": "f459772811fb1aab0b02f8ffcb9cab4293492082dd88eea9caefd85a6fa3f94d"
+    },
+    "cryptokit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/cryptokit/SKILL.md",
+      "computedHash": "6315158281b25b18ad1931db5c080e20e395777ce2eeeb9de9f38970807815df"
+    },
+    "cryptotokenkit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/cryptotokenkit/SKILL.md",
+      "computedHash": "0928c9b167ac0644057f8d4e228e7f3e9b700c07a91de99281186bbc4fe935dc"
+    },
+    "debugging-instruments": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/debugging-instruments/SKILL.md",
+      "computedHash": "63526502753c9dd1cdd5b4b9fbc8019796c9ae49e94b215a9379f626d352bc1a"
+    },
+    "device-integrity": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/device-integrity/SKILL.md",
+      "computedHash": "7cf28e42954155064f9cc486fd0a91dad8f03e1c6addca24dd68a0796a28dd0d"
+    },
+    "dockkit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/dockkit/SKILL.md",
+      "computedHash": "06dc44867b6442978f5804f8983f2ff000eeaf1905f3ac8fb8ce66ba25ad4801"
+    },
+    "energykit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/energykit/SKILL.md",
+      "computedHash": "56d7a3b558d66f81afb6d5e468dfde1cacb77b9bb5b8f4860f3bb0f2fc336ebd"
+    },
+    "eventkit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/eventkit/SKILL.md",
+      "computedHash": "e03916465a853959c8c8058fb1ff81c8f6b44f196caa61f49e019918a48ecf53"
+    },
+    "financekit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/financekit/SKILL.md",
+      "computedHash": "c4bbef953ed60e2347d9ec8190f8289e7358707c2c1a2fde95e32916c066203a"
+    },
+    "focus-engine": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/focus-engine/SKILL.md",
+      "computedHash": "c6f6c7b432ae0b9d466579938bd60de4e7fc6fea06c23c7c66f5cfe43b67c72d"
+    },
+    "gamekit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gamekit/SKILL.md",
+      "computedHash": "c1b6ffb1653734ef86f17ea11c1eccd492635d74a56bb7a3529667f378170a39"
+    },
+    "healthkit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/healthkit/SKILL.md",
+      "computedHash": "2b3215004e444af2b702e2f0c69ce1a14a2f9a61d0a886fe7f7581c6b9940da9"
+    },
+    "homekit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/homekit/SKILL.md",
+      "computedHash": "8686624af132a432a26d8eabd28da752bd2a6c6573ffffccfc93c295c99fef5e"
+    },
+    "ios-accessibility": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/ios-accessibility/SKILL.md",
+      "computedHash": "aa1c6aa51dc9fb114f76dc53d45fa94b914f04dd1f83ab28527652ca5b1a89c0"
+    },
+    "ios-localization": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/ios-localization/SKILL.md",
+      "computedHash": "1772e0af6d279a016ea9f15b7e9d81418a0304331458e4ecba36ff6b111ddfae"
+    },
+    "ios-networking": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/ios-networking/SKILL.md",
+      "computedHash": "0b08a4a2b814e346fc4a44557661a46e2157ab28df18761761e7c0112f69c58e"
+    },
+    "ios-simulator": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/ios-simulator/SKILL.md",
+      "computedHash": "5992bbb4b3301e7581390c5dc458b8df10a7e9af5b5c7a5c286a143f0e732f37"
+    },
+    "mapkit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/mapkit/SKILL.md",
+      "computedHash": "c624b192bbc8fe81a23d3dbf12e9fee5fd182f0bf4378ad5a6822543a207e9e8"
+    },
+    "metrickit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/metrickit/SKILL.md",
+      "computedHash": "5a3e635a6229f1f0369a6288978068867594e69a64936e5a84fb9edaf8f2033a"
+    },
+    "musickit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/musickit/SKILL.md",
+      "computedHash": "d29f295458ee31d9284b1f03ecdf39a8e6e437c8ac0b6e52aec37224871d57cf"
+    },
+    "natural-language": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/natural-language/SKILL.md",
+      "computedHash": "c42cc2c75ddcc946e5a8f544335da678c1bd0739dafe7418a752eb6e83ab428a"
+    },
+    "paperkit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/paperkit/SKILL.md",
+      "computedHash": "93d0b86353fa35af6aee415ec536d04ba9e0f2399717a3dccb0f0c3704a0c0a7"
+    },
+    "passkit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/passkit/SKILL.md",
+      "computedHash": "58dfde3833fbd74099ace838f8dc22b9a2b75999f2578688d94201e0b3b85279"
+    },
+    "pdfkit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/pdfkit/SKILL.md",
+      "computedHash": "fb3b35c23cf90cacfb2321ae538275c2fd0b01c72ed2d8b55b401aa3b967b5b5"
+    },
+    "pencilkit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/pencilkit/SKILL.md",
+      "computedHash": "1740f1507fcc9f054d2a3b5fe1bad020451c194bf2d45524261d70b96ce4790d"
+    },
+    "permissionkit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/permissionkit/SKILL.md",
+      "computedHash": "0f88efefbd6dc4e7354d466c4c26720fcee4d1adcb32e43512d6ea61852c9edb"
+    },
+    "photokit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/photokit/SKILL.md",
+      "computedHash": "94a4b757c026e077b2849c96d687c21faceb5dc80debf7091524dbd7dc490c21"
+    },
+    "push-notifications": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/push-notifications/SKILL.md",
+      "computedHash": "29a6e65b38db2a603e2304c0dc9d15ffbdc4356991f07a1ff6f557b9829c1238"
+    },
+    "realitykit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/realitykit/SKILL.md",
+      "computedHash": "76987594fc34d6940af495c26e3c557ea08cacb58e4a1ce3393e9e9f4f6eece1"
+    },
+    "relevancekit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/relevancekit/SKILL.md",
+      "computedHash": "3ec472bcdd9702e58a8da44b2766dcc228315fb263d93cf5fe8da4c0893f34f0"
+    },
+    "scenekit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/scenekit/SKILL.md",
+      "computedHash": "86a25f585920f7bf558972d9a77fc01573eae1874b1b6709a7fcf4ad168418e2"
+    },
+    "sensorkit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/sensorkit/SKILL.md",
+      "computedHash": "e028c11d0f0840f65d7b6e49bd14f716c1288e2dec51f4c0627daee246226d04"
+    },
+    "shareplay-activities": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/shareplay-activities/SKILL.md",
+      "computedHash": "99c2d2c1b85cb808dd728214f971ec0fb80f96dfca80ceea7d6432abdeddbb1e"
+    },
+    "speech-recognition": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/speech-recognition/SKILL.md",
+      "computedHash": "8c3557605534e3c0a80a7266ae2945254f591bbd704652fba10c94f7522b7b78"
+    },
+    "spritekit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/spritekit/SKILL.md",
+      "computedHash": "469ecab8aa53329a135fd3f9016d0862416d12a7d5f68db72f956f5c135168ca"
+    },
+    "storekit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/storekit/SKILL.md",
+      "computedHash": "89f37439636ad4b773e7bd830b80a7faccbe2f3ebfed1ef5b8dcee530c547a92"
+    },
+    "swift-api-design-guidelines": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/swift-api-design-guidelines/SKILL.md",
+      "computedHash": "acee8ee9ea52cf037ac3c4e4fb836f816b899d7eb1746d7c90b9783a674728fa"
+    },
+    "swift-architecture": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/swift-architecture/SKILL.md",
+      "computedHash": "847319e919220bff718f3a28aaf1e4eb1dcf509ae45a37e3b7e06c4218cf1ee6"
+    },
+    "swift-charts": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/swift-charts/SKILL.md",
+      "computedHash": "5f2a4df09b8ac8357808d37ba2c6810aafc29bf6c5fcdbe3da32a43f7494e6b8"
+    },
+    "swift-codable": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/swift-codable/SKILL.md",
+      "computedHash": "d856968b5ef7bc64099305fcc90f699daa0a981e9bf91cba6a434b0a393d66fd"
+    },
+    "swift-concurrency": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/swift-concurrency/SKILL.md",
+      "computedHash": "274e53a1b0be5fe665e8e2a041b92fc00012604c1447060e5bd5af8f1f2be2b0"
+    },
+    "swift-formatstyle": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/swift-formatstyle/SKILL.md",
+      "computedHash": "77835a29ffe796f0dae7b29946df8d142491132fe5bded5bf91c6b92e23846c1"
+    },
+    "swift-language": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/swift-language/SKILL.md",
+      "computedHash": "9c58b5b9ff076cb13cd56757d22b0c5530c449570d294b1756dcf9c0d9a3c6c6"
+    },
+    "swift-security": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/swift-security/SKILL.md",
+      "computedHash": "d24278a1cac8380056694eeabae9eee3b52dc1c89afe71f2e73a2bdd40abcce4"
+    },
+    "swift-testing": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/swift-testing/SKILL.md",
+      "computedHash": "a9829ffdf24a2ed61f1fb3de7ba720e39b47383ada643bf75061a99ec23e1c2d"
+    },
+    "swiftdata": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/swiftdata/SKILL.md",
+      "computedHash": "c4e18f8c6733f79d2c48441f61cd7bd2ecb4ac269d27c4a485a3d5bab9af2e93"
+    },
+    "swiftlint": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/swiftlint/SKILL.md",
+      "computedHash": "5a73a303e839bebfc68334452262d5a623fba7dee11482b4ee4465077f54235c"
+    },
+    "swiftui-animation": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/swiftui-animation/SKILL.md",
+      "computedHash": "8b77203713ceb97aa0e43574e1d310d2f82207f93bc01ea63ca1b2935a49f430"
+    },
+    "swiftui-gestures": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/swiftui-gestures/SKILL.md",
+      "computedHash": "efbc52f4a05170348edee65742b3cac83f34e62b5f4ee57ec4b0edea1af22afb"
+    },
+    "swiftui-layout-components": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/swiftui-layout-components/SKILL.md",
+      "computedHash": "361c499864c03d5e3131639a5b46738dde21244d3d1a45c55a0d63191cb9b069"
+    },
+    "swiftui-liquid-glass": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/swiftui-liquid-glass/SKILL.md",
+      "computedHash": "ac51581314ea4a033b0e39a74ed4c1b0920e51af3decfe8d432ef699a96ca73d"
+    },
+    "swiftui-navigation": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/swiftui-navigation/SKILL.md",
+      "computedHash": "72336dd31940bad2c86f8979bbb28c1b25ab23429a6dde392a33aff6b9ca257e"
+    },
+    "swiftui-patterns": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/swiftui-patterns/SKILL.md",
+      "computedHash": "42ea09a39e839941ed16ec3cd11c6458e87f9bbbba4aa8a3b7b3ff7a3f8722c5"
+    },
+    "swiftui-performance": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/swiftui-performance/SKILL.md",
+      "computedHash": "3c18877949641340ac57688a85c7ddc1f383bf171ccb9daffd92f827a327e220"
+    },
+    "swiftui-uikit-interop": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/swiftui-uikit-interop/SKILL.md",
+      "computedHash": "ffdb94ec0c547904bb211f8e47c6177d54a51e2087d9272a7fe44ed1b75ade04"
+    },
+    "swiftui-webkit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/swiftui-webkit/SKILL.md",
+      "computedHash": "0d284c80eebd5b5cbdd1dad47b22de833e600d4cc2131847fc674ec25d04e827"
+    },
+    "tabletopkit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/tabletopkit/SKILL.md",
+      "computedHash": "c9d6a81abe35c83e1c242d6e21c0283b9d7b88cab7033b2b223c46707999b03e"
+    },
+    "tipkit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/tipkit/SKILL.md",
+      "computedHash": "ff780c60f66d80a4885b2c7e4aaa2409ae7f08de28a2c8c86e231887e8e2fa38"
+    },
+    "vision-framework": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/vision-framework/SKILL.md",
+      "computedHash": "31c2e9d68e51c3d9dfa9e482ff00b76050e224e9eaede9b1ac2d39444c62f368"
+    },
+    "weatherkit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/weatherkit/SKILL.md",
+      "computedHash": "e1ac9e845d07e089101c67ca9f9e8db7888edb9839d2573d062fd20972b69382"
+    },
+    "widgetkit": {
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github",
+      "skillPath": "skills/widgetkit/SKILL.md",
+      "computedHash": "cc64dc33284b224b8eafc46a9bc8c526316d4ef0813f76ddca1d23461ce3fa29"
+    }
+  }
+}

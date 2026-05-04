@@ -1,0 +1,8 @@
+{
+  "name": "vital",
+  "version": "1.0.0",
+  "description": "Vital — Sistema Operacional de Saúde com IA",
+  "scripts": {
+    "start": "npx serve . -l 3000"
+  }
+}
