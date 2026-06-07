@@ -76,6 +76,50 @@ const DATA = {
     { id: 3, name: "Halteres ajustáveis · par", price: "1.290", was: "1.490", badge: "Watcher" },
     { id: 4, name: "Smartwatch · Garmin Forerunner", price: "2.450", was: null, badge: null },
   ],
+
+  // ── Despensa "nunca faltar" ──────────────────────────────
+  // Composição familiar (§7.4) — alimenta o fator de consumo.
+  people: [
+    { id: 1, name: "Bruno",  role: "adulto",   active: true },
+    { id: 2, name: "Marina", role: "adulto",   active: true },
+    { id: 3, name: "Théo",   role: "criança",  active: true },
+  ],
+
+  // Objetivos ativos (§8) — modulam o quê/quando/quanto da recompra.
+  goals: [
+    { type: "proteina",        label: "+proteína",        active: true  },
+    { type: "gasto",           label: "reduzir gasto",    active: false },
+    { type: "ultraprocessado", label: "menos processado", active: false },
+  ],
+
+  // Itens canônicos + histórico de compra (deriva ritmo e estoque).
+  // historyFactor 2.6 = 2 adultos + 1 criança (estado atual).
+  pantry: [
+    { id: "cafe",      canonical: "Café torrado e moído 500g", category: "Mercearia", unit: "un", perishability: "longo",  essential: true,  historyFactor: 2.6, buyQty: "1 un",
+      purchases: [ {daysAgo: 80, qty: 1}, {daysAgo: 53, qty: 1}, {daysAgo: 26, qty: 1} ] },
+    { id: "leite",     canonical: "Leite UHT integral 1L",     category: "Laticínios", unit: "cx", perishability: "medio", essential: true,  historyFactor: 2.6, buyQty: "6 cx",
+      purchases: [ {daysAgo: 25, qty: 6}, {daysAgo: 16, qty: 6}, {daysAgo: 7, qty: 6} ] },
+    { id: "ovos",      canonical: "Ovos caipira 30un",         category: "Proteínas", unit: "cartela", perishability: "medio", essential: true, historyFactor: 2.6, buyQty: "1 cartela",
+      purchases: [ {daysAgo: 33, qty: 30}, {daysAgo: 21, qty: 30}, {daysAgo: 9, qty: 30} ] },
+    { id: "feijao",    canonical: "Feijão carioca 1kg",        category: "Mercearia", unit: "kg", perishability: "longo", essential: true,  historyFactor: 2.6, buyQty: "1 kg",
+      purchases: [ {daysAgo: 58, qty: 1}, {daysAgo: 28, qty: 1} ] },
+    { id: "pao",       canonical: "Pão de forma integral",     category: "Padaria", unit: "un", perishability: "curto", essential: false, historyFactor: 2.6, buyQty: "1 un", swapClean: "pão de fermentação natural",
+      purchases: [ {daysAgo: 14, qty: 1}, {daysAgo: 9, qty: 1}, {daysAgo: 4, qty: 1} ] },
+    { id: "banana",    canonical: "Banana prata dúzia",        category: "Hortifrúti", unit: "dz", perishability: "curto", essential: false, historyFactor: 2.6, buyQty: "1 dz",
+      purchases: [ {daysAgo: 17, qty: 1}, {daysAgo: 11, qty: 1}, {daysAgo: 5, qty: 1} ] },
+    { id: "frango",    canonical: "Frango peito 1.2kg",        category: "Proteínas", unit: "kg", perishability: "medio", essential: true,  historyFactor: 2.6, buyQty: "1.2 kg",
+      purchases: [ {daysAgo: 19, qty: 1.2}, {daysAgo: 12, qty: 1.2}, {daysAgo: 5, qty: 1.2} ] },
+    { id: "iogurte",   canonical: "Iogurte natural 1L",        category: "Laticínios", unit: "un", perishability: "medio", essential: false, historyFactor: 2.6, buyQty: "1 un",
+      purchases: [ {daysAgo: 18, qty: 1}, {daysAgo: 10, qty: 1}, {daysAgo: 3, qty: 1} ] },
+    { id: "arroz",     canonical: "Arroz integral 5kg",        category: "Mercearia", unit: "un", perishability: "longo", essential: true,  historyFactor: 2.6, buyQty: "1 un",
+      purchases: [ {daysAgo: 75, qty: 1}, {daysAgo: 20, qty: 1} ] },
+    { id: "detergente",canonical: "Detergente neutro",         category: "Limpeza", unit: "un", perishability: "longo", essential: true,  historyFactor: 2.6, buyQty: "1 un",
+      purchases: [ {daysAgo: 48, qty: 1}, {daysAgo: 23, qty: 1} ] },
+    { id: "biscoito",  canonical: "Biscoito recheado",         category: "Mercearia", unit: "un", perishability: "longo", essential: false, historyFactor: 2.6, buyQty: "2 un", priceTrend: "down", swapProtein: "barra de proteína", swapClean: "castanhas mix",
+      purchases: [ {daysAgo: 26, qty: 2}, {daysAgo: 12, qty: 2} ] },
+    { id: "aveia",     canonical: "Aveia em flocos 1kg",       category: "Mercearia", unit: "un", perishability: "longo", essential: false, historyFactor: 2.6, buyQty: "1 un", lastQty: 1, lastDaysAgo: 8, defaultRate: 0.07,
+      purchases: [ {daysAgo: 8, qty: 1} ] },
+  ],
 };
 
 const TONES = {
@@ -103,6 +147,37 @@ function AppProvider({ children }) {
   const [examUploadOpen, setExamUploadOpen] = useState(false);
   const [boostOpen, setBoostOpen] = useState(false);
   const [toast, setToast] = useState(null);
+
+  // ── Despensa state ──────────────────────────────────────
+  const nowRef = useRef(Date.now());
+  const [people, setPeople] = useState(DATA.people);
+  const [goals, setGoals] = useState(DATA.goals);
+  const [pantryProducts, setPantryProducts] = useState(DATA.pantry);
+  const [listExtra, setListExtra] = useState([]); // recompra/manual → Lista
+
+  const togglePerson = (id) =>
+    setPeople(ps => ps.map(p => p.id === id ? { ...p, active: !p.active } : p));
+
+  const toggleGoal = (type) =>
+    setGoals(gs => gs.map(g => g.type === type ? { ...g, active: !g.active } : g));
+
+  // Recalcula a despensa a cada mudança de gente/objetivos/compra (§7.5).
+  const pantry = (window.PantryEngine
+    ? window.PantryEngine.computePantry(pantryProducts, { now: nowRef.current, people, goals })
+    : []);
+
+  const addToList = (name, source = "manual") => {
+    setListExtra(arr => arr.some(i => i.name === name)
+      ? arr : [...arr, { name, source, qty: null }]);
+  };
+  const removeFromList = (name) =>
+    setListExtra(arr => arr.filter(i => i.name !== name));
+
+  // Simula o scan da NFC-e (§6): a compra recarrega o estoque.
+  const scanReceipt = (lines) => {
+    if (!window.PantryEngine) return;
+    setPantryProducts(ps => window.PantryEngine.applyPurchase(ps, lines));
+  };
 
   const showToast = (text) => {
     setToast(text);
@@ -140,6 +215,11 @@ function AppProvider({ children }) {
     examUploadOpen, setExamUploadOpen,
     boostOpen, setBoostOpen,
     showToast,
+    // Despensa
+    people, togglePerson,
+    goals, toggleGoal,
+    pantry, pantryProducts, scanReceipt,
+    listExtra, addToList, removeFromList,
   };
 
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;

@@ -40,11 +40,69 @@ const BADGE_S = {
   watcher: { label: "Watcher",           bg: "rgba(242,201,76,0.12)", bdr: "rgba(242,201,76,0.3)", clr: "var(--golden)" },
 };
 
+// ── Despensa "nunca faltar" — status + helpers ───────────
+const STATUS_S = {
+  repor:   { clr: "var(--plasma)", soft: "rgba(255,59,87,0.12)",  bdr: "rgba(255,59,87,0.3)",  label: "repor"   },
+  atencao: { clr: "var(--golden)", soft: "rgba(242,201,76,0.12)", bdr: "rgba(242,201,76,0.3)", label: "atenção" },
+  ok:      { clr: "var(--leaf)",   soft: "rgba(74,222,128,0.1)",  bdr: "rgba(74,222,128,0.2)", label: "no azul" },
+};
+const PERISH_LABEL = { longo: "durável", medio: "médio", curto: "perecível" };
+
+function daysLeftLabel(it) {
+  if (!isFinite(it.daysLeft)) return "estável";
+  if (it.estimatedQty <= 0.05 || it.daysLeft <= 0) return "acabou";
+  const d = Math.round(it.daysLeft);
+  return d <= 1 ? "acaba hoje/amanhã" : `acaba em ~${d}d`;
+}
+
+function PantryRow({ it, onAdd, added }) {
+  const s = STATUS_S[it.status];
+  return (
+    <div style={{ display: "flex", alignItems: "flex-start", gap: 12, padding: "13px 0", borderBottom: "1px solid var(--hairline)" }}>
+      <div style={{ width: 7, height: 7, borderRadius: "50%", background: s.clr, marginTop: 6, flexShrink: 0 }} />
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 3 }}>
+          <span style={{ fontSize: 13.5, fontWeight: 600, letterSpacing: "-0.01em" }}>{it.name}</span>
+          {it.essential && <span className="tiny mono" style={{ fontSize: 9, color: "var(--muted)", border: "1px solid var(--hairline)", borderRadius: 100, padding: "1px 6px" }}>essencial</span>}
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          <span className="mono" style={{ fontSize: 11.5, color: s.clr, fontWeight: 600 }}>{daysLeftLabel(it)}</span>
+          <span className="tiny mono" style={{ color: "var(--muted)" }}>{PERISH_LABEL[it.perishability]}</span>
+          <span className="tiny mono" style={{ color: "var(--muted)" }}>· {it.learned ? `ritmo aprendido (${it.cycles}x)` : "estimado"}</span>
+        </div>
+        {it.suggestion && (
+          <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 7, padding: "6px 9px", background: "var(--surface-2)", borderRadius: 9, border: "1px solid var(--hairline)" }}>
+            <span className="orb sm" style={{ width: 8, height: 8, flexShrink: 0 }} />
+            <span style={{ fontSize: 11.5, color: "var(--ink-soft)", letterSpacing: "-0.01em" }}>{it.suggestion.text}</span>
+          </div>
+        )}
+      </div>
+      {onAdd && (
+        <button
+          onClick={() => !added && onAdd(it)}
+          style={{
+            padding: "6px 11px", borderRadius: 100, flexShrink: 0, alignSelf: "center",
+            background: added ? "rgba(74,222,128,0.1)" : s.soft,
+            color: added ? "var(--leaf)" : s.clr,
+            border: `1px solid ${added ? "rgba(74,222,128,0.3)" : s.bdr}`,
+            fontFamily: "JetBrains Mono, monospace", fontSize: 9.5, fontWeight: 600,
+            letterSpacing: "0.06em", textTransform: "uppercase", cursor: "pointer",
+          }}>
+          {added ? "✓ lista" : (it.suggestion && it.suggestion.kind === "segurar" ? "segurar" : "+ lista")}
+        </button>
+      )}
+    </div>
+  );
+}
+
 function ScreenLoja() {
-  const { tab, tweaks, openMaestro, showToast, setBoostOpen } = useApp();
-  const [lojaView, setLojaView] = useSL("paravocê");
+  const { tab, tweaks, openMaestro, showToast, setBoostOpen,
+          pantry, people, togglePerson, goals, toggleGoal,
+          scanReceipt, addToList: addListGlobal, listExtra } = useApp();
+  const [lojaView, setLojaView] = useSL("despensa");
   const [watching, setWatching] = useSL({ 1: true, 3: true, 4: true });
   const [added, setAdded] = useSL({});
+  const [scanning, setScanning] = useSL(false); // false | 'reading' | 'done'
 
   if (tab !== "loja") return null;
 
@@ -52,7 +110,29 @@ function ScreenLoja() {
 
   const addToList = (id, name) => {
     setAdded(a => ({ ...a, [id]: true }));
+    addListGlobal(name, "loja");
     showToast(`${name} → lista`);
+  };
+
+  // Despensa buckets driven by the engine.
+  const repor   = pantry.filter(i => i.status === "repor");
+  const atencao = pantry.filter(i => i.status === "atencao");
+  const okItems = pantry.filter(i => i.status === "ok");
+  const factor  = window.PantryEngine ? window.PantryEngine.householdFactor(people) : 0;
+
+  const addPantry = (it) => { addListGlobal(it.name, "alerta"); showToast(`${it.name} → lista`); };
+
+  // Simula o scan da NFC-e: lê os itens em "repor" e recarrega o estoque.
+  const runScan = () => {
+    if (scanning) return;
+    setScanning("reading");
+    setTimeout(() => {
+      const lines = repor.map(i => ({ id: i.id, qty: parseFloat(i.buyQty) || 1 }));
+      scanReceipt(lines);
+      setScanning("done");
+      showToast(`Nota lida · ${lines.length} itens · estoque recarregado`);
+      setTimeout(() => setScanning(false), 1600);
+    }, 1400);
   };
 
   return (
@@ -64,17 +144,140 @@ function ScreenLoja() {
 
       {/* Tab control */}
       <div style={{ display: "inline-flex", background: "var(--surface)", borderRadius: 12, padding: 4, marginBottom: 20, border: "1px solid var(--hairline)" }}>
-        {[["paravocê","Para você"],["lista","Lista"],["watcher","Watcher"]].map(([k,l]) => (
+        {[["despensa","Despensa"],["paravocê","Para você"],["lista","Lista"],["watcher","Watcher"]].map(([k,l]) => (
           <button key={k} onClick={() => setLojaView(k)} style={{
-            padding: "8px 16px", border: "none",
+            padding: "8px 13px", border: "none", whiteSpace: "nowrap",
             background: lojaView === k ? "var(--surface-3)" : "transparent",
             color: lojaView === k ? "var(--ink)" : "var(--ink-soft)",
-            fontFamily: "inherit", fontSize: 13, fontWeight: 500, borderRadius: 9, cursor: "pointer",
+            fontFamily: "inherit", fontSize: 12.5, fontWeight: 500, borderRadius: 9, cursor: "pointer",
             letterSpacing: "-0.01em",
             boxShadow: lojaView === k ? "0 1px 2px rgba(0,0,0,0.3)" : "none",
           }}>{l}</button>
         ))}
       </div>
+
+      {/* ─── Despensa · motor "nunca faltar" ─── */}
+      {lojaView === "despensa" && (
+        <>
+          {/* Hero — scan da NFC-e (o destravamento) */}
+          <div className="card feature mb-16" style={{ padding: 22 }}>
+            <div className="eyebrow mb-12" style={{ display: "flex", alignItems: "center", gap: 6 }}>
+              <Ic.Zap width="13" height="13" /> Nunca faltar · motor
+            </div>
+            <div className="h2" style={{ marginBottom: 6 }}>
+              {repor.length > 0
+                ? <><em style={{ color: "var(--plasma)", fontStyle: "normal" }}>{repor.length} itens</em> pedindo reposição</>
+                : <>Despensa <em style={{ color: "var(--leaf)", fontStyle: "normal" }}>no azul</em></>}
+            </div>
+            <div className="body mb-16">
+              Estimado só pelo histórico de compra — sem você contar nada.
+              {atencao.length > 0 && ` ${atencao.length} em atenção.`}
+            </div>
+            <button className="brief-pill primary" style={{ border: "none", cursor: "pointer", fontFamily: "inherit" }}
+                    onClick={runScan}>
+              {scanning === "reading"
+                ? <>Lendo nota…</>
+                : scanning === "done"
+                ? <>Estoque recarregado ✓</>
+                : <><Ic.Camera width="13" height="13" /> Escanear cupom (NFC-e)</>}
+            </button>
+          </div>
+
+          {/* Summary chips */}
+          <div style={{ display: "flex", gap: 8, marginBottom: 18 }}>
+            {[["repor", repor.length], ["atencao", atencao.length], ["ok", okItems.length]].map(([k, n]) => {
+              const s = STATUS_S[k];
+              return (
+                <div key={k} className="card" style={{ flex: 1, padding: "12px 10px", textAlign: "center", borderColor: n > 0 && k !== "ok" ? s.bdr : "var(--hairline)" }}>
+                  <div style={{ fontSize: 20, fontWeight: 700, color: s.clr }}>{n}</div>
+                  <div className="tiny mono" style={{ color: "var(--muted)", letterSpacing: "0.08em", textTransform: "uppercase", marginTop: 2 }}>{s.label}</div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Modulação: objetivos (§8) */}
+          <div className="label mb-12">Objetivos · modulam a recompra</div>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 18 }}>
+            {goals.map(g => (
+              <button key={g.type} onClick={() => toggleGoal(g.type)} style={{
+                padding: "7px 13px", borderRadius: 100, cursor: "pointer", fontFamily: "inherit",
+                fontSize: 12, fontWeight: 500, letterSpacing: "-0.01em",
+                background: g.active ? "var(--plasma-soft)" : "var(--surface)",
+                color: g.active ? "var(--plasma)" : "var(--ink-soft)",
+                border: `1px solid ${g.active ? "rgba(255,59,87,0.3)" : "var(--hairline)"}`,
+              }}>{g.active ? "● " : ""}{g.label}</button>
+            ))}
+          </div>
+
+          {/* Composição familiar (§7.4) */}
+          <div className="row-between mb-12">
+            <div className="label">Composição familiar</div>
+            <span className="mono" style={{ fontSize: 11, color: "var(--muted)" }}>fator {factor.toFixed(1)}×</span>
+          </div>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 24 }}>
+            {people.map(p => (
+              <button key={p.id} onClick={() => togglePerson(p.id)} style={{
+                padding: "7px 13px", borderRadius: 100, cursor: "pointer", fontFamily: "inherit",
+                fontSize: 12, fontWeight: 500, letterSpacing: "-0.01em",
+                background: p.active ? "var(--surface-3)" : "var(--surface)",
+                color: p.active ? "var(--ink)" : "var(--muted)",
+                border: `1px solid ${p.active ? "var(--hairline)" : "var(--hairline)"}`,
+                textDecoration: p.active ? "none" : "line-through",
+              }}>{p.name} · {p.role}</button>
+            ))}
+          </div>
+
+          {/* Repor */}
+          {repor.length > 0 && (
+            <div className="mb-16">
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                <div style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--plasma)" }} />
+                <div className="label">Repor agora</div>
+              </div>
+              <div className="card" style={{ padding: "2px 18px" }}>
+                {repor.map(it => (
+                  <PantryRow key={it.id} it={it} added={listExtra.some(x => x.name === it.name)} onAdd={addPantry} />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Atenção */}
+          {atencao.length > 0 && (
+            <div className="mb-16">
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                <div style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--golden)" }} />
+                <div className="label">Em atenção</div>
+              </div>
+              <div className="card" style={{ padding: "2px 18px" }}>
+                {atencao.map(it => (
+                  <PantryRow key={it.id} it={it} added={listExtra.some(x => x.name === it.name)} onAdd={addPantry} />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* No azul */}
+          {okItems.length > 0 && (
+            <div className="mb-16" style={{ opacity: 0.75 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                <div style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--leaf)" }} />
+                <div className="label">No azul</div>
+              </div>
+              <div className="card" style={{ padding: "2px 18px" }}>
+                {okItems.map(it => (
+                  <PantryRow key={it.id} it={it} />
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="tiny mono" style={{ color: "var(--muted)", textAlign: "center", marginTop: 4 }}>
+            Cada cupom escaneado afina o ritmo. Perecível = comprar pouco e com frequência.
+          </div>
+        </>
+      )}
 
       {/* ─── Para você ─── */}
       {lojaView === "paravocê" && (
@@ -188,10 +391,37 @@ function ScreenLoja() {
             <div className="icon-circle plasma"><Ic.Cart width="18" height="18" /></div>
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: 14.5, fontWeight: 600, letterSpacing: '-0.015em' }}>Semana 11–17 · novembro</div>
-              <div className="tiny mono">23 itens · R$ 287 alimentos · R$ 306 suplementos</div>
+              <div className="tiny mono">{23 + repor.length + listExtra.length} itens · {repor.length} por reposição automática</div>
             </div>
           </div>
 
+          {/* Reposição automática — vinda do motor "nunca faltar" */}
+          {(repor.length > 0 || listExtra.length > 0) && (
+            <div className="mb-16">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                <Ic.Zap width="13" height="13" style={{ color: 'var(--plasma)' }} />
+                <div className="label">Reposição · nunca faltar</div>
+              </div>
+              <div className="card" style={{ padding: '4px 18px' }}>
+                {repor.map((it, i) => (
+                  <div key={it.id} style={{ display: 'flex', alignItems: 'center', padding: '11px 0', borderBottom: '1px solid var(--hairline)', gap: 10 }}>
+                    <div style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--plasma)', flexShrink: 0 }} />
+                    <span style={{ fontSize: 13.5, flex: 1, letterSpacing: '-0.01em' }}>{it.name}</span>
+                    <span className="tiny mono" style={{ color: 'var(--plasma)' }}>{daysLeftLabel(it)}</span>
+                  </div>
+                ))}
+                {listExtra.map((x, i) => (
+                  <div key={`x${i}`} style={{ display: 'flex', alignItems: 'center', padding: '11px 0', borderBottom: i < listExtra.length - 1 ? '1px solid var(--hairline)' : 'none', gap: 10 }}>
+                    <Ic.Check width="13" height="13" style={{ color: 'var(--leaf)', flexShrink: 0 }} />
+                    <span style={{ fontSize: 13.5, flex: 1, letterSpacing: '-0.01em' }}>{x.name}</span>
+                    <span className="tiny mono" style={{ color: 'var(--muted)' }}>{x.source}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="label mb-12">Cesta recorrente</div>
           {SHOP_GROUPS.map((g, gi) => (
             <div key={gi} className="mb-16">
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
